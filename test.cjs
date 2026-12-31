@@ -71,3 +71,11 @@ test('multipage PDF cross-reference points at each object',async()=>{
  const entries=data.slice(start).split('\n').slice(3,11);
  entries.forEach((v,i)=>assert.ok(data.slice(Number(v.slice(0,10))).startsWith((i+1)+' 0 obj')));
 });
+test('published sample files reproduce the dashboard',()=>{
+ const file=name=>parse(readFileSync(__dirname+'/examples/'+name+'.csv','utf8'));
+ const rows=file('priced');
+ const report=compare(inventory(rows,0,1),inventory(file('actual'),1,0));
+ assert.equal(report.length,5);
+ assert.equal(report.filter(r=>r[3]!==0n).length,4);
+ assert.deepEqual(costs(report,priceMap(rows,0,2)),{loss:4590n,gain:4800n,net:210n,missing:0});
+});

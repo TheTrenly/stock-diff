@@ -2,6 +2,30 @@
 
 Compare warehouse records with physical counts in a single HTML file. The interface, validation messages and reports are available in English and Russian. The app runs locally without external libraries, analytics or a backend.
 
+[Open the live demo](https://stock-diff-trenly.trenly.chatgpt.site) · [Download a release](https://github.com/TheTrenly/stock-diff/releases) · [Report a problem](https://github.com/TheTrenly/stock-diff/issues/new/choose) · [Test runs](https://github.com/TheTrenly/stock-diff/actions/workflows/test.yml)
+
+![Stock Diff showing the five sample SKUs and the separate shortage and surplus totals](docs/stock-dashboard.jpg)
+
+## Can you try one count?
+
+Open the demo and select **Try sample data**. Change the count of **0012** from 5 to 8, run **Compare inventory** again and check that the shortage falls from 4 to 1 unit. Did the result make sense? [Share your experience](https://github.com/TheTrenly/stock-diff/issues/new/choose) in English or Russian with your browser and the steps you tried. Use fictional data only.
+
+| Built-in example | Before | After |
+| --- | ---: | ---: |
+| Discrepancies | 4 | 3 |
+| Shortage value | €45.90 | €8.40 |
+| Surplus value | €48.00 | €48.00 |
+| Net variance | +€2.10 | +€39.60 |
+
+To repeat the original comparison from files, load [priced.csv](examples/priced.csv) on the left and [actual.csv](examples/actual.csv) on the right. Choose EUR.
+
+<details>
+<summary>View the file import screen</summary>
+
+![Two panels for expected inventory and counted items](docs/stock-input.jpg)
+
+</details>
+
 ## Quick start
 
 1. Download [index.html](https://github.com/TheTrenly/stock-diff/raw/refs/heads/main/index.html) and open it in a current browser. English is the default. Select **RU** for Russian or **EN** to switch back. The browser remembers your choice when local storage is available.
@@ -11,6 +35,8 @@ Compare warehouse records with physical counts in a single HTML file. The interf
 5. **Save to history** keeps the entire report on this browser. You can reopen or delete reports in **History**.
 
 ## Быстрый старт
+
+[Открыть демо](https://stock-diff-trenly.trenly.chatgpt.site) и выбрать **RU**. В примере измените фактическое количество для артикула **0012** с 5 на 8 и повторите сверку. Недостача должна уменьшиться с четырёх штук до одной. [Напишите, что получилось](https://github.com/TheTrenly/stock-diff/issues/new/choose). Используйте только вымышленные данные.
 
 1. Скачайте [index.html](https://github.com/TheTrenly/stock-diff/raw/refs/heads/main/index.html) и откройте в современном браузере. При первом запуске выберите **RU** вверху страницы. Для проверки нажмите **Открыть пример**. В папке examples есть две тестовые выгрузки.
 2. Слева загрузите учётные остатки, справа — результаты пересчёта. Можно вставить диапазон из Excel вместе с заголовками или выбрать разные листы одного файла.
@@ -46,4 +72,4 @@ PDF содержит текущую выборку и её итоги, до 3 00
 
 Edit index.html directly. Run `node --test test.cjs` with Node.js 20 or later. No installation required. For browser checks, compare both examples, filter, switch languages, save, reload, reopen the report and export it. Report bugs using synthetic data, expected output and browser version. Keep real warehouse records out of public issues.
 
-MIT licensed. See LICENSE.
+[Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
