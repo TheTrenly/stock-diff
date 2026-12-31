@@ -13,3 +13,21 @@ test('missing zero stays distinct',()=>assert.equal(compare(load('a;0'),load('b;
 test('signed delta',()=>assert.deepEqual(compare(load('a;4\nb;3'),load('a;1\nb;5')).map(r=>r[3]),[-3n,2n]));
 test('formula guard',()=>assert.ok(csv(compare(load('=1;4'),new Map())).includes('"\'=1"')));
 for(const bad of [';3','a;','a;1.4','b;2;3','"a;2','a;1e3'])test('reject '+bad,()=>assert.throws(()=>load(bad)));
+const {xlsx,checksum}=Function(core+';return {xlsx,checksum}')();
+test('ZIP CRC-32 reference',()=>assert.equal(checksum(new TextEncoder().encode('123456789')),0xcbf43926));
+test('Excel stores SKU as text and quantities as numbers',async()=>{
+ const buf=await xlsx([['SKU','Counted'],['0012',3n],['=A1&<B>',-1n]]).arrayBuffer();
+ const text=new TextDecoder().decode(buf);
+ assert.equal(text.slice(0,2),'PK');
+ assert.ok(text.includes('>0012</t>'));
+ assert.ok(text.includes('=A1&amp;&lt;B&gt;'));
+ assert.ok(text.includes('<v>-1</v>'));
+ assert.ok(!text.includes('<f>'));
+});
+test('localized headers',()=>assert.ok(csv([],['SKU','По факту']).startsWith('\uFEFFSKU;По факту')));
+test('13000 SKUs with offsetting discrepancies',()=>{
+ const rows=Array.from({length:13000},(_,i)=>String(i).padStart(6,'0')+';1');
+ const report=compare(load(rows.join('\n')),load([...rows.slice(1),'000002;1'].join('\n')));
+ assert.equal(report.length,13000);
+ assert.deepEqual(report.filter(row=>row[3]).map(row=>row[3]),[-1n,1n]);
+});
