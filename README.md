@@ -4,7 +4,7 @@ Compare warehouse records with physical counts in a single HTML file. The interf
 
 ## Quick start
 
-1. Download [index.html](https://github.com/TheTrenly/stock-diff/raw/refs/heads/main/index.html) and open it in a current browser. Use **EN** to switch from Russian to English.
+1. Download [index.html](https://github.com/TheTrenly/stock-diff/raw/refs/heads/main/index.html) and open it in a current browser. English is the default. Select **RU** for Russian or **EN** to switch back. The browser remembers your choice when local storage is available.
 2. Select **Try sample data**. The five sample SKUs include four discrepancies, a shortage of four units and a surplus of five. A net difference of one would hide the actual scale of the mismatch.
 3. For your own data, clear the example, drag a file into each panel or paste a table including headers. Choose the worksheet, SKU and quantity columns on both sides.
 4. Compare, click a chart segment to filter by status or choose **Largest gap first**. The totals cover the full comparison. Excel and CSV downloads include every filtered row in the selected order, across all pages.
@@ -12,7 +12,7 @@ Compare warehouse records with physical counts in a single HTML file. The interf
 
 ## Быстрый старт
 
-1. Скачайте [index.html](https://github.com/TheTrenly/stock-diff/raw/refs/heads/main/index.html) и откройте в современном браузере. Для проверки нажмите **Открыть пример**. В папке examples есть две тестовые выгрузки.
+1. Скачайте [index.html](https://github.com/TheTrenly/stock-diff/raw/refs/heads/main/index.html) и откройте в современном браузере. При первом запуске выберите **RU** вверху страницы. Для проверки нажмите **Открыть пример**. В папке examples есть две тестовые выгрузки.
 2. Слева загрузите учётные остатки, справа — результаты пересчёта. Можно вставить диапазон из Excel вместе с заголовками или выбрать разные листы одного файла.
 3. Проверьте столбцы и нажмите **Сверить остатки**. Нажмите на сегмент диаграммы для фильтра по статусу. Повторное нажатие снимает фильтр. Итоги относятся ко всей сверке, экспорт охватывает все страницы текущей выборки.
 4. История хранит последние десять вручную сохранённых отчётов в этом браузере, пока хватает места. На общем компьютере не сохраняйте конфиденциальные отчёты. Удаление данных браузера удалит историю.
