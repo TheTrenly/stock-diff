@@ -31,3 +31,12 @@ test('13000 SKUs with offsetting discrepancies',()=>{
  assert.equal(report.length,13000);
  assert.deepEqual(report.filter(row=>row[3]).map(row=>row[3]),[-1n,1n]);
 });
+test('English on first visit, explicit language preference on return',()=>{
+ const html=readFileSync(__dirname+'/index.html','utf8');
+ assert.match(html,/<html lang="en">/);
+ const init=html.split('<script>')[1].split('const paths=')[0];
+ const title=Function('localStorage',init+";return t('title')");
+ assert.equal(title({getItem:()=>null}),'Inventory reconciliation');
+ assert.equal(title({getItem:key=>key==='sd:en'?'false':null}),'Сверка остатков');
+ assert.equal(title({getItem:()=>{throw Error('disabled')}}),'Inventory reconciliation');
+});
