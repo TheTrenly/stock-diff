@@ -1,44 +1,85 @@
 <!doctype html>
-<html lang="ru">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
-<title>Stock Diff · Сверка остатков</title>
+<title>Stock Diff</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#152e39;font:16px/1.5 system-ui,sans-serif}
-main{width:min(1040px,93%);margin:32px auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{padding-bottom:18px;border-bottom:1px solid #cddadb}strong{font-size:21px;letter-spacing:-1px}
-strong:before{content:'≋';background:#016858;color:white;padding:2px 9px;margin-right:10px;border-radius:8px}
-small,p{color:#516772}h1{font-size:clamp(29px,5vw,45px);letter-spacing:-.045em;margin:28px 0 0}h2{font-size:19px;margin:0 0 12px}
-p{margin:6px 0 20px}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-bottom:16px}
-article,section{background:white;border:1px solid #dae2e5;border-radius:14px;padding:20px;min-width:0}
-textarea,select,input,button{font:inherit;border:1px solid #cad6db;border-radius:8px;padding:9px 12px;background:white;color:inherit;max-width:100%}
-textarea{width:100%;height:130px;font:14px/1.6 monospace;resize:vertical;margin:12px 0}
-input[type=file]{font-size:14px;width:100%;border-style:dashed}
-button{cursor:pointer;font-weight:600}button:hover{background:#e2f2ef}#run,#save{background:#006655;color:white;border:0;padding:12px 20px}
-#run:hover,#save:hover{background:#004638}#error{color:#ac330d;font-weight:600}label{min-width:0;font-size:14px;flex:1}
-select{display:block;width:100%;margin-top:4px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
-td,th{text-align:right;border-bottom:1px solid #e6eaed;padding:11px 8px}td:first-child,th:first-child{text-align:left}
-th{color:#566a74;font-size:14px}.neg{color:#ab3715}.pos{color:#006655}.scroll{overflow:auto}#summary{font-weight:600;color:#152e39}
-#filter{width:auto;margin:0}footer{margin:20px 0;font-size:14px;color:#516772}
-</style>
+*{box-sizing:border-box}
+:root{--bg:#f4f6fb;--card:white;--ink:#132646;--muted:#586985;--line:#dce3ee;--accent:#2456d9;--tint:#edf3ff;--green:#067c63;--red:#c34330;--soft:#f8faff;color-scheme:light}
+.dark{--bg:#0e1625;--card:#182336;--ink:#edf3ff;--muted:#b0bfd5;--line:#34445e;--accent:#94baff;--tint:#23395b;--green:#53dab0;--red:#ff998b;--soft:#142033;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.48 system-ui,sans-serif}
+main,nav{width:min(1120px,93%);margin:auto}header{background:var(--card);border-bottom:1px solid var(--line)}
+nav,.row,.actions,.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav,.row{justify-content:space-between}nav{padding:16px 0}.brand{font-size:23px;font-weight:800;letter-spacing:-1px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.brand svg{height:36px;width:36px;background:#2558dc;color:white;padding:5px;border-radius:10px}
+button,input,textarea,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-width:0;max-width:100%}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:600;transition:background .15s}
+button:hover,button.active{background:var(--tint);color:var(--accent);border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:#2456d9;color:white;border:0;padding:14px 26px;font-size:16px}
+.primary:hover{background:#1945bd;color:#fff}
+:focus-visible{outline:3px solid #6f9aff;outline-offset:2px}
+.hero{margin:36px 0 25px}h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4vw,40px);letter-spacing:-.045em;line-height:1.2}
+h2{font-size:19px;letter-spacing:-.025em}h3{font-size:15px}
+p,small,label,footer,.muted{color:var(--muted)}p{margin-top:7px}small,label{font-size:13px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+article,section,dialog{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:23px;box-shadow:0 3px 7px #122c5605;color:var(--ink)}
+article,section{min-width:0}
+.icon{padding:9px;display:inline-flex;border-radius:10px;background:var(--tint);color:var(--accent)}
+.drop{width:100%;margin:18px 0 12px;min-height:145px;border:1.5px dashed #91a9d3;flex-direction:column;background:var(--soft);color:var(--accent);overflow-wrap:anywhere}
+.drop svg{width:30px;height:30px;margin-bottom:3px}.drop small{font-weight:400}
+.link{border:0;background:transparent;color:var(--accent);padding:7px}
+textarea{width:100%;font:14px/1.45 monospace;resize:vertical;height:117px;white-space:pre;margin-top:8px}
+label{display:block;flex:1;min-width:0}label select{margin-top:4px;width:100%;color:var(--ink);font-size:14px}
+.map{margin:12px 0}.bar{margin:18px 0}.notice{display:flex;gap:7px;align-items:center;font-size:13px;color:var(--muted)}
+#error{color:var(--red);font-weight:600;white-space:pre-line}
+section{margin:20px 0;scroll-margin-top:12px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+.stat{background:var(--soft);border:1px solid var(--line);padding:14px;border-radius:12px;overflow-wrap:anywhere}
+b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.neg{color:var(--red)}.pos{color:var(--green)}
+.chart{display:flex;gap:2px;margin:12px 0;height:18px;border-radius:5px;overflow:hidden}
+.chart button{padding:0;border:0;border-radius:0;min-width:4px}.chart button:hover{opacity:.7}
+.dot{width:9px;height:9px;display:inline-block;border-radius:3px}
+#legend button{font-size:13px;padding:6px 9px}.tools{margin:22px 0 10px}.tools>*{flex:1}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:12px 9px;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+td:first-child{font-family:monospace;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere;min-width:110px}
+th{background:var(--soft)}th button{border:0;background:none;color:var(--muted);padding:4px}
+.scroll{overflow:auto}tbody tr:hover{background:var(--soft)}.pager{margin-top:14px}
+footer{padding:14px 0 40px;font-size:13px}summary{cursor:pointer;font-weight:600}
+dialog{width:min(540px,94%);max-height:85vh;overflow:auto}dialog::backdrop{background:#07162e70}
+.record{padding:14px 0;border-bottom:1px solid var(--line)}.record>div{flex:1;min-width:140px}
+[hidden]{display:none!important}
+@media(max-width:750px){
+.pair,.stats{grid-template-columns:1fr 1fr}.pair{grid-template-columns:1fr;gap:12px}
+article,section,dialog{padding:15px}.hero{margin:23px 0 16px}.drop{min-height:112px;margin:12px 0 6px}
+nav button,.actions button{padding:9px}.brand{font-size:19px;gap:6px}.brand svg{width:31px;height:31px}
+nav .actions{gap:5px}nav #history span{display:none}.bar .actions,.primary{width:100%}
+.tools{display:grid;grid-template-columns:1fr 1fr}.tools input{grid-column:span 2}
+.stat{padding:11px}b{font-size:22px}.stats{gap:7px}th,td{padding:10px 5px}
+#legend{gap:5px}.notice{order:2}.hero button{margin-top:3px}input,select,textarea,label select{font-size:16px}
+}
+</style></head>
+<body>
+<header><nav><div class="brand"><svg viewBox="0 0 24 24"><path d="M3 7l9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/></svg>Stock Diff</div>
+<div class="actions"><button id="history"></button><button id="lang"></button><button id="theme"></button></div></nav></header>
 <main>
-<header><strong>Stock Diff</strong><small>Работает офлайн · Данные остаются в браузере</small></header>
-<h1>Сверка остатков</h1>
-<p>Загрузи два CSV в UTF-8 или вставь таблицы из Excel вместе с заголовками.</p>
+<div class="row hero"><div><h1 data-t="title"></h1><p data-t="intro"></p></div><button id="demo"></button></div>
 <div class="pair" id="inputs"></div>
-<div class="row"><button id="run">Сверить остатки</button><div><button id="demo">Пример</button> <button id="clear">Очистить</button></div></div>
+<div class="row bar"><div class="notice" id="privacy"></div><div class="actions"><button id="clear" data-t="clear"></button><button class="primary" id="run"></button></div></div>
 <p role="alert" id="error"></p>
-<section hidden id="results">
-<h2>Результат сверки</h2><p aria-live="polite" id="summary"></p>
-<div class="row"><input type="search" id="query" placeholder="Поиск по SKU" aria-label="Поиск по SKU">
-<select id="filter" aria-label="Показать"><option value="">Все позиции</option><option value="diff">Расхождения</option><option>Недостача</option><option>Излишек</option><option>Только в учёте</option><option>Только в факте</option><option>Совпадает</option></select>
-<button id="save">Скачать выборку CSV</button></div>
-<div class="scroll"><table><thead><tr><th>SKU</th><th>Учёт</th><th>Факт</th><th>Разница</th><th>Статус</th></tr></thead><tbody id="body"></tbody></table></div>
-<small id="count"></small>
+<section hidden id="results" tabindex="-1">
+<div class="row"><h2 data-t="result"></h2><button id="keep"></button></div>
+<div class="stats" id="stats"></div><small id="totals"></small>
+<div class="chart" id="chart"></div><div class="actions" id="legend"></div>
+<div class="actions tools"><input id="query" type="search"><select id="filter"></select><select id="order"></select></div>
+<div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<div class="row pager"><div class="actions"><button id="prev">‹</button><small id="count"></small><button id="next">›</button></div><div class="actions"><button id="csv"></button><button id="excel"></button></div></div>
 </section>
-<footer>Разница = факт − учёт. Повторные строки одного SKU суммируются. Регистр и начальные нули важны. Количество указывай в целых штуках без разделителей тысяч. Пропущенная позиция считается нулём и отмечается отдельно.</footer>
+<footer><details><summary data-t="help"></summary><p data-t="rules"></p><p data-t="limits"></p></details></footer>
 </main>
+<dialog id="drawer"><div class="row"><h2 data-t="history"></h2><button id="close">×</button></div><p data-t="local"></p><div id="records"></div></dialog>
 <script id="core">
 'use strict';
 function parse(text) {
@@ -90,89 +131,385 @@ function compare(a,b){
     return [sku,x,y,d,status];
   });
 }
-function csv(rows){
+function csv(rows,columns=['SKU','Expected','Actual','Delta','Status']){
   const quote=s=>'"'+String(s).replaceAll('"','""')+'"';
-  return '\uFEFFSKU;Expected;Actual;Delta;Status\r\n'+rows.map(([sku,...rest])=>
+  return '\uFEFF'+columns.join(';')+'\r\n'+rows.map(([sku,...rest])=>
     [quote(/^[=+@\-＝＋＠－]/u.test(sku)?"'"+sku:sku),...rest.map(quote)].join(';')).join('\r\n');
+}
+
+// Read ordinary OOXML workbooks without evaluating formulas or loading external links.
+const encoder=new TextEncoder();
+const xmlHead='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+function invalid(){throw Error(t('badBook'))}
+async function unzip(buffer){
+  const bytes=new Uint8Array(buffer),view=new DataView(buffer);
+  const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true);
+  let e=bytes.length-22;
+  while(e>=0&&e>bytes.length-65600&&u32(e)!==0x06054b50)e--;
+  if(e<0||u32(e)!==0x06054b50||u16(e+10)>3000)invalid();
+  let pos=u32(e+16),budget=64000000;
+  const entries=new Map(),seen=new Set();
+  for(let n=0;n<u16(e+10);n++){
+    if(u32(pos)!==0x02014b50)invalid();
+    const length=u16(pos+28),name=new TextDecoder().decode(bytes.subarray(pos+46,pos+46+length));
+    entries.set(name,[u32(pos+42),u32(pos+20),u16(pos+10),u32(pos+24),u32(pos+16)]);
+    pos+=46+length+u16(pos+30)+u16(pos+32);
+  }
+  return async name=>{
+    if(!entries.has(name))invalid();
+    const [p,len,method,size,crc]=entries.get(name);
+    if(u32(p)!==0x04034b50||u16(p+6)&1||(!seen.has(name)&&size>budget))invalid();
+    const offset=p+30+u16(p+26)+u16(p+28);
+    let data=bytes.subarray(offset,offset+len);
+    if(method===8){
+      const reader=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+      data=new Uint8Array(size);let k=0;
+      while(true){
+        const {value,done}=await reader.read();if(done)break;
+        if(k+value.length>size){await reader.cancel();invalid()}
+        data.set(value,k);k+=value.length;
+      }
+      if(k!==size)invalid();
+    }else if(method!==0)invalid();
+    if(data.length!==size||checksum(data)!==crc)invalid();
+    if(!seen.has(name)){budget-=size;seen.add(name)}
+    const raw=new TextDecoder('utf-8',{fatal:true}).decode(data);
+    if(/<!DOCTYPE/i.test(raw))invalid();
+    const doc=new DOMParser().parseFromString(raw,'application/xml');
+    if(doc.querySelector('parsererror'))invalid();
+    return doc;
+  };
+}
+const nodes=(root,tag)=>Array.from(root.getElementsByTagNameNS('*',tag));
+async function workbook(buffer){
+  const read=await unzip(buffer);
+  const rel=nodes(await read('xl/_rels/workbook.xml.rels'),'Relationship');
+  const target=r=>new URL(r.getAttribute('Target'),'https://local.invalid/xl/').pathname.slice(1);
+  const shared=rel.find(r=>r.getAttribute('Type').endsWith('/sharedStrings'));
+  const rich=el=>nodes(el,'t').map(n=>n.textContent).join('');
+  const strings=shared?nodes(await read(target(shared)),'si').map(rich):[];
+  return nodes(await read('xl/workbook.xml'),'sheet').map(sheet=>{
+    const ref=rel.find(r=>r.getAttribute('Id')===sheet.getAttribute('r:id'));
+    if(!ref||!ref.getAttribute('Type').endsWith('/worksheet'))return null;
+    return {name:sheet.getAttribute('name'),async rows(){
+      const out=[];let width=0;
+      for(const row of nodes(await read(target(ref)),'row')){
+        const line=[];
+        for(const c of nodes(row,'c')){
+          const col=c.getAttribute('r')?.match(/^[A-Z]+/)?.[0];
+          const i=col?[...col].reduce((a,v)=>26*a+v.charCodeAt(0)-64,0)-1:line.length;
+          const type=c.getAttribute('t'),v=nodes(c,'v')[0]?.textContent;
+          if(type==='e'||(nodes(c,'f').length&&v==null))invalid();
+          const val=type==='s'?strings[Number(v)]:type==='inlineStr'?rich(c):v??'';
+          if(val===undefined)invalid();
+          if(val.trim()){if(i>511)invalid();line[i]=val.trim()}
+        }
+        if(line.length){width=Math.max(width,line.length);out.push(line)}
+        if(out.length*width>2000000)invalid();
+      }
+      if(!out.length||width<2)invalid();
+      return out.map(row=>Array.from({length:width},(_,i)=>row[i]??''));
+    }};
+  }).filter(Boolean);
+}
+const crcTable=Array.from({length:256},(_,i)=>{
+  for(let j=0;j<8;j++)i=i&1?0xedb88320^(i>>>1):i>>>1;
+  return i>>>0;
+});
+function checksum(bytes){
+  let c=0xffffffff;
+  for(const x of bytes)c=crcTable[(c^x)&255]^(c>>>8);
+  return (c^0xffffffff)>>>0;
+}
+function zip(files){
+  const parts=[],directory=[];
+  let offset=0,dirSize=0;
+  const le=(n,size=2)=>Array.from({length:size},(_,i)=>(n>>>(8*i))&255);
+  for(const [name,xml] of Object.entries(files)){
+    const bytes=encoder.encode(xmlHead+xml),key=encoder.encode(name);
+    const common=[20,0,0,0,0,0,0,0,33,0,...le(checksum(bytes),4),...le(bytes.length,4),...le(bytes.length,4),...le(key.length),0,0];
+    const head=new Uint8Array([80,75,3,4,...common,...key]);
+    const entry=new Uint8Array([80,75,1,2,20,0,...common,...Array(10).fill(0),...le(offset,4),...key]);
+    parts.push(head,bytes);directory.push(entry);offset+=head.length+bytes.length;dirSize+=entry.length;
+  }
+  const n=directory.length;
+  return new Blob([...parts,...directory,new Uint8Array([80,75,5,6,0,0,0,0,...le(n),...le(n),...le(dirSize,4),...le(offset,4),0,0])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function xlsx(rows){
+  const ns='http://schemas.openxmlformats.org/',rels=ns+'officeDocument/2006/relationships',main=ns+'spreadsheetml/2006/main';
+  const relation=(type,path)=>'<Relationships xmlns="'+ns+'package/2006/relationships"><Relationship Id="rId1" Type="'+rels+'/'+type+'" Target="'+path+'"/></Relationships>';
+  const escape=v=>String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  const body=rows.map((row,i)=>'<row r="'+(i+1)+'">'+row.map((v,j)=>{
+    const start='<c r="'+String.fromCharCode(65+j)+(i+1)+'"';
+    return typeof v==='bigint'&&String(v).length<16?start+'><v>'+v+'</v></c>':start+' t="inlineStr"><is><t xml:space="preserve">'+escape(v)+'</t></is></c>';
+  }).join('')+'</row>').join('');
+  return zip({
+    '[Content_Types].xml':'<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+    '_rels/.rels':relation('officeDocument','xl/workbook.xml'),
+    'xl/workbook.xml':'<workbook xmlns="'+main+'" xmlns:r="'+rels+'"><sheets><sheet name="Stock Diff" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels':relation('worksheet','worksheets/sheet1.xml'),
+    'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+main+'"><cols><col min="1" max="5" width="23" customWidth="1"/></cols><sheetData>'+body+'</sheetData><autoFilter ref="A1:E'+rows.length+'"/></worksheet>'
+  });
 }
 </script>
 <script>
 const $=id=>document.getElementById(id);
-let report=[],selection=[];
-function reset(){report=[];selection=[];$('body').replaceChildren();$('results').hidden=true;$('error').textContent=''}
-const panels=['По учёту','По факту'].map((title,i)=>{
-  const panel=document.createElement('article');
-  panel.innerHTML='<h2>0'+(i+1)+' · '+title+'</h2><input type="file" accept=".csv,.tsv,.txt" aria-label="'+title+' CSV"><textarea aria-label="'+title+'" placeholder="SKU;Количество&#10;0012;8"></textarea><div class="row"><label>Артикул<select></select></label><label>Количество<select></select></label></div>';
-  $('inputs').append(panel);
-  const [file,area,key,qty]=panel.querySelectorAll('input,textarea,select');
-  let generation=0,rows=[],problem='';
-  function update(value){
-    generation++;reset();area.value=value;rows=[];problem='';
-    const old=[key,qty].map(el=>el.selectedOptions[0]?.text);
-    key.replaceChildren();qty.replaceChildren();
-    if(!value.trim()) return;
-    try{
-      rows=parse(value);
-      [key,qty].forEach((el,n)=>{
-        const headers=rows[0];
-        headers.forEach((v,j)=>el.add(new Option(v||'#'+(j+1),j)));
-        const guess=headers.findIndex(h=>(n?/^(qty|quantity|count|количество|кількість|остаток|množstvo|stock|actual|expected)$/i:/^(sku|артикул|код|code|kód)$/i).test(h));
-        el.selectedIndex=guess>=0?guess:headers.includes(old[n])?headers.indexOf(old[n]):n;
-      });
-    }catch(e){problem=e.message}
+function get(k,d){try{return JSON.parse(localStorage.getItem('sd:'+k))??d}catch{return d}}
+function put(k,v){try{localStorage.setItem('sd:'+k,JSON.stringify(v));return true}catch{return false}}
+let en=get('en',false),dark=get('dark',false);
+const words={
+title:'Сверка остатков|Inventory reconciliation',
+intro:'Сравните данные из системы с фактическим пересчётом.|Compare your inventory records with a physical count.',
+demo:'Открыть пример|Try sample data',clear:'Очистить|Clear',run:'Сверить остатки|Compare inventory',
+privacy:'Файлы обрабатываются на этом устройстве|Files are processed on this device',
+history:'История|History',keep:'Сохранить в историю|Save to history',saved:'Сохранено|Saved',
+local:'Последние 10 сохранённых сверок доступны только в этом браузере.|Your last 10 saved reports are stored in this browser only.',
+empty:'Здесь пока нет сохранённых сверок.|No saved reports yet.',remove:'Удалить|Delete',open:'Открыть|Open',
+close:'Закрыть|Close',theme:'Сменить тему|Toggle theme',
+expected:'По учёту|Expected',actual:'По факту|Counted',result:'Результат сверки|Reconciliation report',
+choose:'Выберите файл или перетащите сюда|Choose a file or drop it here',
+paste:'Вставить таблицу|Paste a table',hide:'Скрыть таблицу|Hide table',hint:'Вставьте строки с заголовками из Excel|Paste rows with headers from Excel',
+sku:'Артикул|SKU',qty:'Количество|Quantity',sheet:'Лист|Worksheet',rows:'Строк|Rows',loading:'Чтение файла…|Reading file…',
+help:'Как подготовить данные|Preparing your files',
+rules:'Первая строка должна содержать заголовки. Выберите столбцы артикула и количества. Количество — целое число. Повторные артикулы суммируются, регистр важен. Разница равна факту минус учёт. Пропущенные позиции учитываются как ноль.|Use headers in the first row. Select SKU and quantity columns. Quantities must be whole numbers. Duplicate SKUs are summed and case matters. Delta is counted minus expected. Missing entries count as zero.',
+limits:'CSV и TSV в UTF-8, либо XLSX без пароля. До 10 МБ на файл. Для сохранения ведущих нулей храните артикулы как текст. Формулы не пересчитываются. Сверяйте один склад за раз.|Use UTF-8 CSV, TSV or unprotected XLSX up to 10 MB per file. Store SKUs as text to preserve leading zeros. Formulas are not recalculated. Compare one location at a time.',
+badBook:'Не удалось прочитать лист. Проверьте формат XLSX или сохраните таблицу как CSV UTF-8.|Cannot read this worksheet. Check the XLSX or save it as UTF-8 CSV.',
+badFile:'Используйте CSV, TXT, TSV или XLSX до 10 МБ.|Use CSV, TXT, TSV or XLSX up to 10 MB.',
+badText:'Проверьте кодировку файла. Нужна UTF-8.|Check file encoding. UTF-8 is required.',
+missing:'Загрузите файл или вставьте таблицу|Upload a file or paste a table',
+wipe:'Очистить обе таблицы и текущий отчёт?|Clear both tables and the current report?',replace:'Заменить текущие данные?|Replace the current data?',confirm:'Удалить сохранённую сверку?|Delete this saved report?',
+space:'Не удалось сохранить. Проверьте доступ к памяти браузера или скачайте отчёт.|Cannot save. Check browser storage or download the report.',
+total:'Всего SKU|Total SKUs',diff:'Расхождения|Discrepancies',loss:'Недостача|Shortage',extra:'Излишек|Surplus',
+duplicates:'Повторных строк|Duplicate rows',delta:'Разница|Delta',status:'Статус|Status',all:'Все позиции|All items',
+query:'Поиск по артикулу|Search by SKU',prev:'Назад|Previous',next:'Далее|Next',order:'Сортировка|Sort by',
+original:'Исходный порядок|Original order',largest:'По размеру расхождения|Largest gap first',none:'Нет совпадений|No results',
+download:'Скачать выборку|Export selected rows',sample:'Пример|Sample',clearOne:'Убрать данные|Remove data',
+savedReport:'Из истории|Saved report',units:'шт.|units',show:'Показать|Show'
+};
+const t=k=>words[k].split('|')[+en];
+const statuses=['Совпадает','Недостача','Излишек','Только в учёте','Только в факте'];
+const statusText=s=>en?['Matched','Shortage','Surplus','Expected only','Counted only'][statuses.indexOf(s)]:s;
+function message(s){
+ if(!en)return s;
+ const pairs=[['Нужны заголовки и минимум два столбца. Разделитель — запятая, точка с запятой или табуляция.','Use headers and at least two columns separated by commas, semicolons or tabs.'],['Лишний символ после кавычек','Unexpected character after quote'],['Неожиданные кавычки','Unexpected quote'],['Незакрытые кавычки','Unclosed quote'],['Проверь заголовки','Check headers'],['Выбери разные столбцы для SKU и количества','Select different SKU and quantity columns'],['Нет данных после заголовка','No data after headers'],['Запись ','Record '],['число столбцов отличается от заголовка','column count differs from header'],['пустой SKU','missing SKU'],['нужно целое количество','expected a whole number']];
+ for(const [a,b] of pairs)s=s.replace(a,b);
+ return s;
+}
+const paths={history:'M3 11a9 9 0 1 1 2 7M3 4v7h6M12 7v5l3 2',moon:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z',sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',demo:'M4 4h16v16H4zM4 10h16M10 10v10',run:'M3 7h17l-4-4M21 17H4l4 4',upload:'M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5',privacy:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',expected:'M4 5h16v15H4zM8 5V3m8 2V3M8 10h8m-8 5h5',actual:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 5l9 5',save:'M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5',keep:'M6 3h12v18l-6-4-6 4z'};
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
+function options(el,items,value){
+ el.replaceChildren(...items.map(([v,label])=>new Option(label,String(v))));
+ el.value=String(value);if(el.selectedIndex<0)el.selectedIndex=0;
+}
+function label(el,name){el.title=name;el.setAttribute('aria-label',name)}
+let report=[],selection=[],duplicates=0,page=0,sort=-1,sign=1,saved=false,origin='',hist=get('history',[]);
+function reset(){
+ report=[];selection=[];saved=false;origin='';$('error').textContent='';$('results').hidden=true;$('body').replaceChildren();
+}
+function panel(key){
+ const box=document.createElement('article');
+ box.innerHTML='<div class="row"><div class="actions"><span class="icon">'+icon(key)+'</span><h2 data-t="'+key+'"></h2></div><button class="link remove">×</button></div><input hidden type="file" accept=".xlsx,.csv,.tsv,.txt"><button class="drop">'+icon('upload')+'<span></span><small></small></button><label hidden><span data-t="sheet"></span><select></select></label><div class="row"><button class="link paste"></button><small class="info"></small></div><textarea hidden></textarea><div class="actions map" hidden><label><span data-t="sku"></span><select></select></label><label><span data-t="qty"></span><select></select></label></div><small role="alert" class="neg"></small>';
+ $('inputs').append(box);
+ const el=s=>box.querySelector(s),file=el('input'),area=el('textarea'),drop=el('.drop'),paste=el('.paste'),remove=el('.remove');
+ const [sheet,sku,qty]=box.querySelectorAll('select');
+ let rows=[],book=[],name='',error='',token=0,busy=false;
+ function refresh(){
+  el('.drop span').textContent=busy?t('loading'):name||t('choose');
+  el('.drop small').textContent='XLSX · CSV · TSV · TXT';
+  paste.textContent=t(area.hidden?'paste':'hide');label(remove,t('clearOne'));remove.hidden=!name&&!area.value&&!busy;
+  area.placeholder=t('hint');label(area,t(key));label(drop,t(key)+' · '+t('choose'));
+  el('.info').textContent=rows.length?t('rows')+' '+(rows.length-1):'';
+  el('.map').hidden=!rows.length;sheet.parentElement.hidden=book.length<2;
+  el('.neg').textContent=error?(words[error]?t(error):message(error)):'';
+ }
+ function assign(data,keep=false){
+  rows=data;error='';
+  if(data.length){
+   const h=data[0],items=h.map((x,j)=>[j,x||'#'+(j+1)]);
+   [sku,qty].forEach((select,n)=>{
+    const guess=h.findIndex(v=>(n?/^(qty|quantity|count|количество|кол-во|кількість|остаток|množstvo|stock|actual|expected|counted|по факту|по учёту)$/i:/^(sku|артикул|код|code|kód)$/i).test(v));
+    const prior=select.selectedIndex;
+    options(select,items,keep&&prior>=0&&select.selectedOptions[0].text===h[prior]?prior:guess>=0?guess:n);
+   });
   }
-  area.oninput=()=>{file.value='';update(area.value)};
-  file.onchange=async()=>{
-    const f=file.files[0];if(!f)return;
-    update('');const token=generation;
-    try{
-      const data=await f.arrayBuffer();
-      if(token===generation) update(new TextDecoder('utf-8',{fatal:true}).decode(data));
-    }catch{if(token===generation) $('error').textContent=title+' — проверь кодировку UTF-8'}
-  };
-  key.onchange=qty.onchange=reset;
-  return {set(v){file.value='';update(v)},read(){
-    try{if(!rows.length)throw Error(problem||'добавь таблицу');return [inventory(rows,key.selectedIndex,qty.selectedIndex),rows.length-1]}
-    catch(e){throw Error(title+' — '+e.message)}
-  }};
-});
+  refresh();
+ }
+ function clear(){
+  token++;reset();busy=false;name='';book=[];file.value=area.value='';area.hidden=true;assign([]);
+ }
+ function readText(keep){
+  reset();try{assign(area.value.trim()?parse(area.value):[],keep)}
+  catch(e){rows=[];error=e.message;refresh()}
+ }
+ async function loadSheet(){
+  reset();const id=++token;busy=true;rows=[];refresh();
+  try{const data=await book[sheet.selectedIndex].rows();if(id===token)assign(data)}
+  catch{if(id===token)error='badBook'}
+  finally{if(id===token){busy=false;refresh()}}
+ }
+ async function upload(f){
+  if(!f)return;
+  clear();name=f.name;const id=token;
+  if(f.size>10000000||!/[.](csv|txt|tsv|xlsx)$/i.test(name)){error='badFile';refresh();return}
+  busy=true;refresh();const excel=/[.]xlsx$/i.test(name);
+  try{
+   const buf=await f.arrayBuffer();if(id!==token)return;
+   if(excel){
+    const sheets=await workbook(buf);if(id!==token)return;
+    if(!sheets.length)invalid();
+    book=sheets;options(sheet,book.map((s,i)=>[i,s.name]),0);await loadSheet();
+   }else{area.value=new TextDecoder('utf-8',{fatal:true}).decode(buf);readText(false)}
+  }catch{if(id===token)error=excel?'badBook':'badText'}
+  finally{if(id===token){busy=false;refresh()}}
+ }
+ drop.onclick=()=>file.click();file.onchange=()=>upload(file.files[0]);
+ drop.ondragover=e=>{e.preventDefault();drop.classList.add('active')};
+ drop.ondragleave=()=>drop.classList.remove('active');
+ drop.ondrop=e=>{e.preventDefault();drop.ondragleave();upload(e.dataTransfer.files[0])};
+ paste.onclick=()=>{
+  if(book.length||busy||error==='badFile'||error==='badText'||error==='badBook'){if(!confirm(t('replace')))return;clear()}
+  area.hidden=!area.hidden;if(!area.hidden)area.focus();refresh();
+ };
+ area.oninput=()=>{token++;name='';book=[];busy=false;readText(true)};
+ sheet.onchange=loadSheet;sku.onchange=qty.onchange=reset;remove.onclick=clear;
+ return {refresh,clear,has:()=>!!(name||area.value||busy),set(v){clear();area.hidden=false;area.value=v;readText(false)},read(){
+  if(error||busy||!rows.length)throw Error(t(key)+' — '+(busy?t('loading'):error?el('.neg').textContent:t('missing')));
+  try{const map=inventory(rows,sku.selectedIndex,qty.selectedIndex);return [map,rows.length-1-map.size]}
+  catch(e){throw Error(t(key)+' — '+message(e.message))}
+ }};
+}
+const panels=['expected','actual'].map(panel);
+
+const headers=()=>['SKU',t('expected'),t('actual'),t('delta'),t('status')];
+const count=n=>n.toLocaleString(en?'en-US':'ru-RU');
+const colors=['#169a85','#e36552','#477ae8','#df9529','#9266d7'];
+function summary(){
+ let loss=0n,extra=0n,x=0n,y=0n;
+ const nums=statuses.map(()=>0);
+ for(const [,a,b,d,s] of report){nums[statuses.indexOf(s)]++;x+=a;y+=b;if(d<0)loss-=d;else extra+=d}
+ $('stats').innerHTML=['total','diff','loss','extra'].map((k,i)=>'<div class="stat"><small>'+t(k)+'</small><b class="'+(['','','neg','pos'][i])+'">'+count([report.length,report.length-nums[0],loss,extra][i])+'</b></div>').join('');
+ $('totals').textContent=t('expected')+' '+count(x)+' '+t('units')+' · '+t('actual')+' '+count(y)+' '+t('units')+' · '+t('duplicates')+' '+duplicates;
+ $('legend').replaceChildren();$('chart').replaceChildren();
+ nums.forEach((n,i)=>{
+  if(!n)return;
+  const title=statusText(statuses[i])+' '+count(n)+' · '+Math.round(n/report.length*100)+'%';
+  const chip=document.createElement('button'),bar=document.createElement('button');
+  chip.innerHTML='<span class="dot" style="background:'+colors[i]+'"></span>'+title;
+  bar.style.background=colors[i];bar.style.flexGrow=n;label(bar,title);
+  chip.onclick=bar.onclick=()=>{$('filter').value=$('filter').value===String(i)?'all':String(i);filter()};
+  chip.dataset.index=i;$('legend').append(chip);$('chart').append(bar);
+ });
+ $('keep').innerHTML=icon('keep')+t(saved?'saved':'keep');$('keep').disabled=saved;
+ $('results').querySelector('h2').textContent=t('result')+(origin?' · '+t('savedReport')+' '+origin:'');
+}
+function filter(){
+ page=0;
+ const q=$('query').value.trim().toLowerCase(),f=$('filter').value;
+ selection=report.filter(([sku,,,,s])=>sku.toLowerCase().includes(q)&&(f==='all'||(f==='diff'?s!==statuses[0]:s===statuses[+f])));
+ for(const b of $('legend').children)b.classList.toggle('active',b.dataset.index===f);
+ const abs=n=>n<0n?-n:n;
+ if(sort>=0)selection.sort((a,b)=>{
+  const value=r=>sort===5?abs(r[3]):sort===4?statusText(r[4]):r[sort];
+  const x=value(a),y=value(b);return sign*(x<y?-1:x>y?1:0);
+ });
+ $('head').replaceChildren();const tr=$('head').insertRow();
+ headers().forEach((h,i)=>{
+  const th=document.createElement('th'),btn=document.createElement('button');
+  btn.textContent=h+(sort===i?(sign===1?' ↑':' ↓'):' ↕');
+  btn.onclick=()=>{sign=sort===i?-sign:1;sort=i;$('order').value='custom';filter()};
+  th.append(btn);tr.append(th);
+ });
+ render();
+}
 function render(){
-  const q=$('query').value.toLowerCase(),f=$('filter').value;
-  selection=report.filter(([sku,,,,s])=>sku.toLowerCase().includes(q)&&(!f||(f==='diff'?s!=='Совпадает':s===f)));
-  $('body').replaceChildren();
-  for(const row of selection.slice(0,500)){
-    const tr=$('body').insertRow();
-    row.forEach((v,i)=>{
-      const cell=tr.insertCell();cell.textContent=(i===3&&v>0?'+':'')+String(v);
-      if(i===3)cell.className=v<0?'neg':v>0?'pos':'';
-    });
-  }
-  $('count').textContent='На экране '+Math.min(500,selection.length)+' из '+selection.length+' · В CSV попадёт вся выборка';
-  $('save').disabled=!selection.length;
+ const n=selection.length,start=page*50;
+ $('body').replaceChildren();
+ for(const row of selection.slice(start,start+50)){
+  const tr=$('body').insertRow();
+  row.forEach((v,i)=>{
+   const cell=tr.insertCell();cell.textContent=i===4?statusText(v):i===0?v:(i===3&&v>0?'+':'')+count(v);
+   if(i===3)cell.className=v<0?'neg':v>0?'pos':'';
+   if(i===4){
+    const dot=document.createElement('span');dot.className='dot';dot.style.background=colors[statuses.indexOf(v)];dot.style.marginRight='7px';cell.prepend(dot);
+   }
+  });
+ }
+ $('count').textContent=n?(start+1)+'–'+Math.min(start+50,n)+' / '+count(n):t('none');
+ $('prev').disabled=!page;$('next').disabled=start+50>=n;
+ $('csv').disabled=$('excel').disabled=!n;
+}
+function show(){
+ $('results').hidden=false;$('query').value='';$('filter').value='all';$('order').value='-1';sort=-1;sign=1;
+ summary();filter();$('results').focus({preventScroll:true});$('results').scrollIntoView({block:'start'});
 }
 $('run').onclick=()=>{
-  reset();
-  try{
-    const [[a,n],[b,m]]=panels.map(p=>p.read());
-    report=compare(a,b);
-    let loss=0n,extra=0n,diffs=0;
-    for(const [,,,d,s] of report){if(d<0)loss-=d;else extra+=d;if(s!=='Совпадает')diffs++}
-    $('summary').textContent='Всего SKU '+report.length+' · Расхождений '+diffs+' · Недостача '+loss+' шт. · Излишек '+extra+' шт. · Повторных строк '+(n+m-a.size-b.size);
-    $('query').value=$('filter').value='';$('results').hidden=false;render();
-  }catch(e){$('error').textContent=e.message}
+ reset();
+ try{
+  const [[a,n],[b,m]]=panels.map(p=>p.read());
+  report=compare(a,b);duplicates=n+m;show();
+ }catch(e){$('error').textContent=e.message}
 };
 $('demo').onclick=()=>{
-  if(panels.some((_,i)=>document.querySelectorAll('textarea')[i].value)&&!confirm('Заменить введённые данные примером?'))return;
-  panels[0].set('SKU;Количество\n0012;6\n0012;2\nBX-20;4\nBX-30;1\nM-1;8');
-  panels[1].set('Qty,SKU\n5,0012\n6,BX-20\n3,RT-8\n8,M-1');
-  $('run').click();
+ if((report.length||panels.some(p=>p.has()))&&!confirm(t('replace')))return;
+ panels[0].set('SKU;'+t('qty')+'\n0012;6\n0012;2\nBX-20;4\nBX-30;1\nM-1;8');
+ panels[1].set('Qty,SKU\n5,0012\n6,BX-20\n3,RT-8\n8,M-1');$('run').click();
 };
-$('clear').onclick=()=>{panels.forEach(p=>p.set(''));$('query').value=''};
-$('filter').onchange=$('query').oninput=render;
-$('save').onclick=()=>{
-  const link=document.createElement('a');
-  link.href=URL.createObjectURL(new Blob([csv(selection)],{type:'text/csv;charset=utf-8'}));
-  link.download='stock-diff.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+$('clear').onclick=()=>{if((report.length||panels.some(p=>p.has()))&&confirm(t('wipe')))panels.forEach(p=>p.clear())};
+$('query').oninput=$('filter').onchange=filter;
+$('order').onchange=()=>{sort=Number($('order').value);sign=sort===5?-1:1;filter()};
+$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};
+function download(excel){
+ const data=selection.map(([sku,a,b,d,s])=>[sku,a,b,d,statusText(s)]);
+ const blob=excel?xlsx([headers(),...data]):new Blob([csv(data,headers())],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stock-diff.'+(excel?'xlsx':'csv');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+$('csv').onclick=()=>download(false);$('excel').onclick=()=>download(true);
+$('keep').onclick=()=>{
+ const next=[{time:Date.now(),duplicates,data:report.map(([sku,x,y])=>[sku,String(x),String(y)]),types:report.map(r=>statuses.indexOf(r[4]))},...hist].slice(0,10);
+ if(!put('history',next)){alert(t('space'));return}
+ hist=next;saved=true;summary();
 };
-</script>
-</html>
+function historyList(){
+ $('records').replaceChildren();
+ if(!hist.length)$('records').textContent=t('empty');
+ hist.forEach((item,i)=>{
+  const entry=document.createElement('div');entry.className='row record';
+  const date=new Date(item.time).toLocaleString(en?'en-GB':'ru-RU');
+  entry.innerHTML='<div><h3></h3><small></small></div><button>'+t('open')+'</button><button class="neg">'+t('remove')+'</button>';
+  entry.querySelector('h3').textContent=date;entry.querySelector('small').textContent=t('total')+' '+item.data.length;
+  entry.querySelector('button').onclick=()=>{
+   if((report.length||panels.some(p=>p.has()))&&!confirm(t('replace')))return;
+   panels.forEach(p=>p.clear());
+   report=item.data.map(([sku,x,y],j)=>[sku,BigInt(x),BigInt(y),BigInt(y)-BigInt(x),statuses[item.types[j]]]);
+   origin=date;saved=true;duplicates=item.duplicates;$('drawer').close();show();
+  };
+  entry.lastElementChild.onclick=()=>{
+   if(!confirm(t('confirm')))return;
+   const next=hist.filter((_,j)=>i!==j);if(!put('history',next)){alert(t('space'));return}
+   hist=next;saved=false;if(report.length)summary();historyList();
+  };
+  $('records').append(entry);
+ });
+}
+$('history').onclick=()=>{historyList();$('drawer').showModal()};
+$('close').onclick=()=>$('drawer').close();
+function translate(){
+ document.documentElement.lang=en?'en':'ru';document.documentElement.classList.toggle('dark',dark);document.title='Stock Diff · '+t('title');
+ document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+ for(const k of ['demo','run','privacy','history'])$(k).innerHTML=icon(k)+'<span>'+t(k)+'</span>';
+ $('lang').textContent=en?'RU':'EN';label($('lang'),en?'Русский':'English');
+ $('theme').innerHTML=icon(dark?'sun':'moon');
+ for(const k of ['theme','prev','next','filter','order','close','query'])label($(k),t(k==='filter'?'show':k));
+ $('query').placeholder=t('query');
+ $('csv').innerHTML=icon('save')+'CSV';$('excel').innerHTML=icon('save')+'Excel';
+ for(const id of ['csv','excel'])label($(id),t('download')+' '+$(id).textContent);
+ options($('filter'),[['all',t('all')],['diff',t('diff')],...statuses.map((s,i)=>[i,statusText(s)])],$('filter').value);
+ options($('order'),[[-1,t('original')],[5,t('largest')],[0,'SKU A–Z'],['custom',t('order')]],$('order').value);
+ $('order').lastChild.disabled=true;
+ panels.forEach(p=>p.refresh());
+ if(report.length){const prior=page;summary();filter();page=prior;render()}
+}
+$('lang').onclick=()=>{en=!en;put('en',en);translate();if($('error').textContent)$('run').click()};
+$('theme').onclick=()=>{dark=!dark;put('dark',dark);translate()};
+translate();
+</script></body></html>
