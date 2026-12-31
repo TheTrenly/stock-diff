@@ -60,27 +60,68 @@ nav .actions{gap:5px}nav #history span{display:none}.bar .actions,.primary{width
 .stat{padding:11px}b{font-size:22px}.stats{gap:7px}th,td{padding:10px 5px}
 #legend{gap:5px}.notice{order:2}.hero button{margin-top:3px}input,select,textarea,label select{font-size:16px}
 }
+ 
+#scanner{background:var(--tint);color:var(--accent)}
+#scanner svg{width:24px}
+#overview{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:17px 0}
+#overview article{padding:18px;box-shadow:none;background:var(--soft)}
+#ring{width:128px;height:128px;margin:10px auto 0;border-radius:50%;background:conic-gradient(#14a38b var(--pct),var(--line) 0);display:grid;place-items:center}
+#rate{background:var(--soft);border-radius:50%;width:103px;height:103px;display:grid;place-items:center;font-size:23px}
+#finance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;background:#132e59;border-radius:12px;padding:18px;margin:14px 0;color:#fff}
+#finance small{color:#c0d8ff}#finance b{font-size:21px;overflow-wrap:anywhere}
+.rank{display:grid;grid-template-columns:30% auto 18%;width:100%;border:0;background:none;text-align:left;padding:7px 0}
+.rank span,.rank strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank strong{text-align:right}
+.rank i,#trend i{height:9px;border-radius:3px;display:block}
+#ranking{margin-top:10px}#past{margin:18px 0}#trend{display:flex;align-items:end;gap:12px;overflow:auto;padding:10px 0}
+#trend div{flex:1;min-width:50px;text-align:center}#trend i{margin:5px auto;width:70%;background:#477ae8}
+#view{position:relative}video{width:100%;display:block;border-radius:12px;margin:10px 0}
+#view:after{content:'';position:absolute;top:50%;left:5%;right:5%;border-top:2px solid #fc674c;pointer-events:none}
+#stop{position:absolute;top:6px;right:6px}
+#scanForm{display:grid;grid-template-columns:minmax(0,1fr) 80px auto;align-items:end;gap:6px;margin:15px 0}
+#scanForm input{width:100%;display:block;color:var(--ink)}#scanMsg{margin:12px 0;overflow-wrap:anywhere}
+#scanList{max-height:28vh;overflow:auto;margin:8px 0}
+#scanList span{flex:1;min-width:80px;overflow-wrap:anywhere}
+#results:focus{outline:none}
+@media(max-width:650px){#overview,#finance{grid-template-columns:1fr}#rate{font-size:21px}
+#overview article:first-child{display:flex;align-items:center;justify-content:space-between}#ring{margin:0;flex:none}
+#scanForm{grid-template-columns:1fr 80px}#add{grid-column:span 2}#scanDialog{padding:12px}
+#finance div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center}#finance b{font-size:17px}
+#overview article{padding:12px}.pager .actions{gap:4px}.pager button{padding:9px 7px}}
 </style></head>
 <body>
 <header><nav><div class="brand"><svg viewBox="0 0 24 24"><path d="M3 7l9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/></svg>Stock Diff</div>
 <div class="actions"><button id="history"></button><button id="lang"></button><button id="theme"></button></div></nav></header>
 <main>
-<div class="row hero"><div><h1 data-t="title"></h1><p data-t="intro"></p></div><button id="demo"></button></div>
+<div class="row hero"><div><h1 data-t="title"></h1><p data-t="intro"></p></div><div class="actions"><button id="scanner"><svg viewBox="0 0 24 24"><path d="M2 7V3h5m10 0h5v4M2 17v4h5m10 0h5v-4M6 7v10M10 7v10m3-10v10m5-10v10"/></svg><span data-t="scanner"></span><span id="badge"></span></button><button id="demo"></button></div></div>
 <div class="pair" id="inputs"></div>
 <div class="row bar"><div class="notice" id="privacy"></div><div class="actions"><button id="clear" data-t="clear"></button><button class="primary" id="run"></button></div></div>
 <p role="alert" id="error"></p>
 <section hidden id="results" tabindex="-1">
 <div class="row"><h2 data-t="result"></h2><button id="keep"></button></div>
 <div class="stats" id="stats"></div><small id="totals"></small>
-<div class="chart" id="chart"></div><div class="actions" id="legend"></div>
+<div id="finance"></div><p id="warning"></p>
+<div id="overview"><article><h3 data-t="accuracy"></h3><div id="ring"><b id="rate"></b></div></article><article><h3 data-t="top"></h3><div id="ranking"></div></article></div>
+<details id="past"><summary data-t="trend"></summary><div id="trend"></div></details>
+<h3 data-t="breakdown"></h3><div class="chart"  id="chart"></div><div class="actions" id="legend"></div>
 <div class="actions tools"><input id="query" type="search"><select id="filter"></select><select id="order"></select></div>
 <div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
-<div class="row pager"><div class="actions"><button id="prev">‹</button><small id="count"></small><button id="next">›</button></div><div class="actions"><button id="csv"></button><button id="excel"></button></div></div>
+<div class="row pager"><div class="actions"><button id="prev">‹</button><small id="count"></small><button id="next">›</button></div><div class="actions"><button id="csv"></button><button id="excel"></button><button id="pdf">PDF</button></div></div>
 </section>
 <footer><details><summary data-t="help"></summary><p data-t="rules"></p><p data-t="limits"></p></details></footer>
 </main>
 <dialog id="drawer"><div class="row"><h2 data-t="history"></h2><button id="close">×</button></div><p data-t="local"></p><div id="records"></div></dialog>
-<script id="core">
+
+<dialog id="scanDialog">
+<div class="row"><h2 data-t="scanner"></h2><button id="scanClose">×</button></div>
+<p role="status" id="scanMsg"></p>
+<button id="start" data-t="camera"></button>
+<div id="view" hidden><video muted playsinline id="video"></video><button id="stop" data-t="stop"></button></div>
+<form id="scanForm"><label>SKU<input required id="code" autocomplete="off"></label>
+<label><span data-t="qty"></span><input id="scanQty" type="number" value="1" min="1" step="1" required></label>
+<button id="add" data-t="add"></button></form>
+<div id="scanList"></div>
+<div class="row"><strong id="scanTotal"></strong><button class="primary" data-t="apply" id="apply"></button></div>
+</dialog><script id="core">
 'use strict';
 function parse(text) {
   text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
@@ -241,7 +282,7 @@ function xlsx(rows){
   const escape=v=>String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   const body=rows.map((row,i)=>'<row r="'+(i+1)+'">'+row.map((v,j)=>{
     const start='<c r="'+String.fromCharCode(65+j)+(i+1)+'"';
-    return typeof v==='bigint'&&String(v).length<16?start+'><v>'+v+'</v></c>':start+' t="inlineStr"><is><t xml:space="preserve">'+escape(v)+'</t></is></c>';
+    return ((typeof v==='bigint'&&String(v).length<16)||(typeof v==='number'&&Number.isFinite(v)))?start+'><v>'+v+'</v></c>':start+' t="inlineStr"><is><t xml:space="preserve">'+escape(v)+'</t></is></c>';
   }).join('')+'</row>').join('');
   return zip({
     '[Content_Types].xml':'<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
@@ -251,6 +292,106 @@ function xlsx(rows){
     'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+main+'"><cols><col min="1" max="5" width="23" customWidth="1"/></cols><sheetData>'+body+'</sheetData><autoFilter ref="A1:E'+rows.length+'"/></worksheet>'
   });
 }
+
+// Unit prices are kept in hundredths. Missing prices never imply a zero price.
+function priceMap(rows,sku,price){
+ const prices=new Map();
+ if(price<0)return prices;
+ rows.slice(1).forEach((row,i)=>{
+  const raw=row[price]?.trim();if(!raw)return;
+  if(!/^\d+(?:[.,]\d{1,2})?$/.test(raw))throw Error(t('priceError')+' '+(i+2));
+  const [whole,fraction='']=raw.split(/[.,]/);
+  const cents=BigInt(whole)*100n+BigInt(fraction.padEnd(2,'0'));
+  if(prices.has(row[sku])&&prices.get(row[sku])!==cents)throw Error(t('conflict')+' '+row[sku]);
+  prices.set(row[sku],cents);
+ });
+ return prices;
+}
+function costs(rows,prices){
+ let loss=0n,gain=0n,missing=0;
+ for(const [sku,,,delta] of rows){
+  if(!delta)continue;
+  if(!prices.has(sku)){missing++;continue}
+  const value=delta*prices.get(sku);
+  if(value<0n)loss-=value;else gain+=value;
+ }
+ return {loss,gain,net:gain-loss,missing};
+}
+function decimal(n){
+ const abs=n<0n?-n:n;
+ return (n<0n?'-':'')+String(abs/100n)+'.'+String(abs%100n).padStart(2,'0');
+}
+// Decode black/white run lengths across a horizontal scanline.
+const oddPatterns=['3211','2221','2122','1411','1132','1231','1114','1312','1213','3112'];
+const parityPatterns=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+function validEAN(s){
+ if(!/^(?:\d{8}|\d{13})$/.test(s))return false;
+ return [...s].reverse().reduce((sum,d,i)=>sum+Number(d)*(i%2?3:1),0)%10===0;
+}
+function decodeRuns(runs){
+ for(const digits of [6,4]){
+  const length=digits*8+11;
+  for(let start=1;start+length<=runs.length;start+=2){
+   const unit=(runs[start]+runs[start+1]+runs[start+2])/3;
+   if(unit<1||runs[start-1]<unit*3)continue;
+   let pos=start,code='',parity='';
+   const guard=n=>runs.slice(pos,pos+=n).every(v=>Math.abs(v/unit-1)<0.8);
+   if(!guard(3))continue;
+   for(let j=0;j<digits*2;j++){
+    if(j===digits&&!guard(5))break;
+    const r=runs.slice(pos,pos+=4),scale=r.reduce((a,b)=>a+b)/7;
+    if(scale<unit*.55||scale>unit*1.65)break;
+    const pattern=r.map(x=>Math.round(x/scale)).join('');
+    let k=oddPatterns.indexOf(pattern);
+    if(k<0&&j<digits&&digits===6){k=oddPatterns.indexOf([...pattern].reverse().join(''));parity+='G'}
+    else if(j<digits)parity+='L';
+    if(k<0)break;
+    code+=k;
+   }
+   if(code.length!==digits*2||!guard(3))continue;
+   if(digits===6)code=String(parityPatterns.indexOf(parity))+code;
+   if(validEAN(code))return code;
+  }
+ }
+ return '';
+}
+function decodeLine(gray){
+ const min=Math.min(...gray),max=Math.max(...gray);
+ if(max-min<55)return '';
+ for(const factor of [.5,.36,.64]){
+  const threshold=min+(max-min)*factor,runs=[0];
+  for(const g of gray){
+   const black=g<threshold;
+   if(black!==(runs.length%2===0))runs.push(0);
+   runs[runs.length-1]++;
+  }
+  if(!(runs.length%2))runs.push(0);
+  const code=decodeRuns(runs)||decodeRuns(runs.reverse());
+  if(code)return code;
+ }
+ return '';
+}
+// Build a single PDF with one JPEG image per A4 page.
+function pdfDocument(images){
+ const parts=[],offsets=[0];let size=0;
+ const add=x=>{const b=typeof x==='string'?new TextEncoder().encode(x):x;parts.push(b);size+=b.length};
+ function obj(id,...body){offsets[id]=size;add(id+' 0 obj\n');body.forEach(add);add('\nendobj\n')}
+ add('%PDF-1.4\n');
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ obj(2,'<< /Type /Pages /Count '+images.length+' /Kids ['+images.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] >>');
+ images.forEach((img,i)=>{
+  const n=3+i*3;
+  obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im '+(n+1)+' 0 R >> >> /Contents '+(n+2)+' 0 R >>');
+  obj(n+1,'<< /Type /XObject /Subtype /Image /Width 1190 /Height 1684 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.length+' >>\nstream\n',img,'\nendstream');
+  const op='q 595 0 0 842 0 0 cm /Im Do Q';
+  obj(n+2,'<< /Length '+op.length+' >>\nstream\n'+op+'\nendstream');
+ });
+ const start=size;
+ add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
+ offsets.slice(1).forEach(o=>add(String(o).padStart(10,'0')+' 00000 n \n'));
+ add('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n');
+ return new Blob(parts,{type:'application/pdf'});
+}
 </script>
 <script>
 const $=id=>document.getElementById(id);
@@ -258,6 +399,18 @@ function get(k,d){try{return JSON.parse(localStorage.getItem('sd:'+k))??d}catch{
 function put(k,v){try{localStorage.setItem('sd:'+k,JSON.stringify(v));return true}catch{return false}}
 let en=get('en',true),dark=get('dark',false);
 const words={
+scanner:'Сканер|Scanner',camera:'Включить камеру|Start camera',stop:'Стоп|Stop',scanHint:'Сканируйте штрихкод или введите SKU. Подойдёт и USB-сканер с Enter. Перенесите список в таблицу до закрытия страницы.|Scan a barcode or type a SKU. USB scanners with Enter work too. Apply the list before leaving this page.',
+aim:'Расположите штрихкод EAN горизонтально на линии. Если код не читается, введите его вручную.|Center a horizontal EAN barcode on the line. Type the code if it cannot be read.',
+checkCode:'Проверьте код и нажмите «Добавить».|Verify the code and select Add.',
+noCamera:'Камера недоступна. Проверьте разрешение или введите код вручную.|Camera unavailable. Check permissions or type the code.',
+add:'Добавить|Add',apply:'Внести в факт|Apply to count',merge:'Прибавить к текущему факту? Таблица заменится суммами по SKU без дополнительных столбцов.|Add to the current count? This replaces the counted table with SKU totals and drops extra columns.',
+price:'Цена за единицу|Unit cost',currency:'Валюта|Currency',skip:'Без цены|No price',priceError:'Проверьте цену в строке|Check price in row',conflict:'Разные цены для артикула|Conflicting prices for SKU',unique:'Выберите отдельный столбец для цены|Select a separate unit cost column',
+lost:'Стоимость недостачи|Shortage value',gained:'Стоимость излишка|Surplus value',balance:'Разница в стоимости|Net variance',impact:'Сумма|Value delta',
+partial:'Суммы неполные. Расхождений без цены —|Partial totals. Unpriced discrepancies —',complete:'Цены указаны для всех расхождений.|All discrepancies have a unit cost.',
+enableCost:'Для расчёта стоимости выберите столбец с ценой в таблице учёта.|Select a unit cost column in Expected to calculate financial impact.',
+accuracy:'Доля совпавших SKU|SKU match rate',top:'Крупнейшие расхождения в штуках|Largest gaps by units',trend:'Доля совпадений в сохранённых сверках|Match rate across saved reports',breakdown:'Распределение по статусам|Status breakdown',noGap:'Все количества совпадают|All quantities match',
+selection:'Выборка|Selected rows',pdfLimit:'В PDF помещается до 3 000 позиций. Сузьте выборку или используйте Excel.|PDF supports up to 3,000 rows. Narrow the selection or use Excel.',
+
 title:'Сверка остатков|Inventory reconciliation',
 intro:'Сравните данные из системы с фактическим пересчётом.|Compare your inventory records with a physical count.',
 demo:'Открыть пример|Try sample data',clear:'Очистить|Clear',run:'Сверить остатки|Compare inventory',
@@ -277,7 +430,7 @@ badBook:'Не удалось прочитать лист. Проверьте ф�
 badFile:'Используйте CSV, TXT, TSV или XLSX до 10 МБ.|Use CSV, TXT, TSV or XLSX up to 10 MB.',
 badText:'Проверьте кодировку файла. Нужна UTF-8.|Check file encoding. UTF-8 is required.',
 missing:'Загрузите файл или вставьте таблицу|Upload a file or paste a table',
-wipe:'Очистить обе таблицы и текущий отчёт?|Clear both tables and the current report?',replace:'Заменить текущие данные?|Replace the current data?',confirm:'Удалить сохранённую сверку?|Delete this saved report?',
+wipe:'Очистить таблицы, список сканера и отчёт?|Clear tables, scanner list and report?',replace:'Заменить текущие данные?|Replace the current data?',confirm:'Удалить сохранённую сверку?|Delete this saved report?',
 space:'Не удалось сохранить. Проверьте доступ к памяти браузера или скачайте отчёт.|Cannot save. Check browser storage or download the report.',
 total:'Всего SKU|Total SKUs',diff:'Расхождения|Discrepancies',loss:'Недостача|Shortage',extra:'Излишек|Surplus',
 duplicates:'Повторных строк|Duplicate rows',delta:'Разница|Delta',status:'Статус|Status',all:'Все позиции|All items',
@@ -311,6 +464,12 @@ function panel(key){
  box.innerHTML='<div class="row"><div class="actions"><span class="icon">'+icon(key)+'</span><h2 data-t="'+key+'"></h2></div><button class="link remove">×</button></div><input hidden type="file" accept=".xlsx,.csv,.tsv,.txt"><button class="drop">'+icon('upload')+'<span></span><small></small></button><label hidden><span data-t="sheet"></span><select></select></label><div class="row"><button class="link paste"></button><small class="info"></small></div><textarea hidden></textarea><div class="actions map" hidden><label><span data-t="sku"></span><select></select></label><label><span data-t="qty"></span><select></select></label></div><small role="alert" class="neg"></small>';
  $('inputs').append(box);
  const el=s=>box.querySelector(s),file=el('input'),area=el('textarea'),drop=el('.drop'),paste=el('.paste'),remove=el('.remove');
+ const pricing=document.createElement('div');pricing.className='actions map';pricing.hidden=true;
+ pricing.innerHTML='<label><span data-t="price"></span><select></select></label><label><span data-t="currency"></span><select></select></label>';
+ if(key==='expected')box.append(pricing);
+ const [price,unit]=pricing.querySelectorAll('select');
+ options(unit,['EUR','USD','GBP','UAH','CZK','PLN'].map(k=>[k,k]),'EUR');
+ price.onchange=unit.onchange=reset;
  const [sheet,sku,qty]=box.querySelectorAll('select');
  let rows=[],book=[],name='',error='',token=0,busy=false;
  function refresh(){
@@ -319,6 +478,8 @@ function panel(key){
   paste.textContent=t(area.hidden?'paste':'hide');label(remove,t('clearOne'));remove.hidden=!name&&!area.value&&!busy;
   area.placeholder=t('hint');label(area,t(key));label(drop,t(key)+' · '+t('choose'));
   el('.info').textContent=rows.length?t('rows')+' '+(rows.length-1):'';
+  pricing.hidden=!rows.length;
+  if(price.options.length)price.options[0].text=t('skip');
   el('.map').hidden=!rows.length;sheet.parentElement.hidden=book.length<2;
   el('.neg').textContent=error?(words[error]?t(error):message(error)):'';
  }
@@ -326,6 +487,8 @@ function panel(key){
   rows=data;error='';
   if(data.length){
    const h=data[0],items=h.map((x,j)=>[j,x||'#'+(j+1)]);
+   const cost=h.findIndex(x=>/^(unit cost|unit price|cost|price|цена|себестоимость|цена за единицу)$/i.test(x));
+   options(price,[[-1,t('skip')],...items],keep&&price.options.length?price.value:cost);
    [sku,qty].forEach((select,n)=>{
     const guess=h.findIndex(v=>(n?/^(qty|quantity|count|количество|кол-во|кількість|остаток|množstvo|stock|actual|expected|counted|по факту|по учёту)$/i:/^(sku|артикул|код|code|kód)$/i).test(v));
     const prior=select.selectedIndex;
@@ -372,7 +535,11 @@ function panel(key){
  };
  area.oninput=()=>{token++;name='';book=[];busy=false;readText(true)};
  sheet.onchange=loadSheet;sku.onchange=qty.onchange=reset;remove.onclick=clear;
- return {refresh,clear,has:()=>!!(name||area.value||busy),set(v){clear();area.hidden=false;area.value=v;readText(false)},read(){
+ return {refresh,clear,pricing(){
+  const p=+price.value;
+  if(p===sku.selectedIndex||p===qty.selectedIndex)throw Error(t('unique'));
+  currency=unit.value;return priceMap(rows,sku.selectedIndex,p);
+ },has:()=>!!(name||area.value||busy),set(v){clear();area.hidden=false;area.value=v;readText(false)},read(){
   if(error||busy||!rows.length)throw Error(t(key)+' — '+(busy?t('loading'):error?el('.neg').textContent:t('missing')));
   try{const map=inventory(rows,sku.selectedIndex,qty.selectedIndex);return [map,rows.length-1-map.size]}
   catch(e){throw Error(t(key)+' — '+message(e.message))}
@@ -380,13 +547,14 @@ function panel(key){
 }
 const panels=['expected','actual'].map(panel);
 
-const headers=()=>['SKU',t('expected'),t('actual'),t('delta'),t('status')];
+const headers=()=>['SKU',t('expected'),t('actual'),t('delta'),t('status'),...(prices.size?[t('price')+' '+currency,t('impact')+' '+currency]:[])];
 const count=n=>n.toLocaleString(en?'en-US':'ru-RU');
 const colors=['#169a85','#e36552','#477ae8','#df9529','#9266d7'];
 function summary(){
  let loss=0n,extra=0n,x=0n,y=0n;
  const nums=statuses.map(()=>0);
  for(const [,a,b,d,s] of report){nums[statuses.indexOf(s)]++;x+=a;y+=b;if(d<0)loss-=d;else extra+=d}
+ dashboard(nums);
  $('stats').innerHTML=['total','diff','loss','extra'].map((k,i)=>'<div class="stat"><small>'+t(k)+'</small><b class="'+(['','','neg','pos'][i])+'">'+count([report.length,report.length-nums[0],loss,extra][i])+'</b></div>').join('');
  $('totals').textContent=t('expected')+' '+count(x)+' '+t('units')+' · '+t('actual')+' '+count(y)+' '+t('units')+' · '+t('duplicates')+' '+duplicates;
  $('legend').replaceChildren();$('chart').replaceChildren();
@@ -409,7 +577,7 @@ function filter(){
  for(const b of $('legend').children)b.classList.toggle('active',b.dataset.index===f);
  const abs=n=>n<0n?-n:n;
  if(sort>=0)selection.sort((a,b)=>{
-  const value=r=>sort===5?abs(r[3]):sort===4?statusText(r[4]):r[sort];
+  const value=r=>sort===7?abs(r[3]):sort===5?(prices.get(r[0])??-1n):sort===6?(prices.get(r[0])??0n)*r[3]:sort===4?statusText(r[4]):r[sort];
   const x=value(a),y=value(b);return sign*(x<y?-1:x>y?1:0);
  });
  $('head').replaceChildren();const tr=$('head').insertRow();
@@ -433,10 +601,11 @@ function render(){
     const dot=document.createElement('span');dot.className='dot';dot.style.background=colors[statuses.indexOf(v)];dot.style.marginRight='7px';cell.prepend(dot);
    }
   });
+  if(prices.size)for(const v of valueCells(row))tr.insertCell().textContent=v.replace('.',en?'.':',');
  }
  $('count').textContent=n?(start+1)+'–'+Math.min(start+50,n)+' / '+count(n):t('none');
  $('prev').disabled=!page;$('next').disabled=start+50>=n;
- $('csv').disabled=$('excel').disabled=!n;
+ $('pdf').disabled=$('csv').disabled=$('excel').disabled=!n;
 }
 function show(){
  $('results').hidden=false;$('query').value='';$('filter').value='all';$('order').value='-1';sort=-1;sign=1;
@@ -446,26 +615,26 @@ $('run').onclick=()=>{
  reset();
  try{
   const [[a,n],[b,m]]=panels.map(p=>p.read());
-  report=compare(a,b);duplicates=n+m;show();
+  prices=panels[0].pricing();report=compare(a,b);duplicates=n+m;show();
  }catch(e){$('error').textContent=e.message}
 };
 $('demo').onclick=()=>{
  if((report.length||panels.some(p=>p.has()))&&!confirm(t('replace')))return;
- panels[0].set('SKU;'+t('qty')+'\n0012;6\n0012;2\nBX-20;4\nBX-30;1\nM-1;8');
+ panels[0].set('SKU;'+t('qty')+';'+t('price')+'\n0012;6;12.50\n0012;2;12.50\nBX-20;4;18\nBX-30;1;8.40\nM-1;8;5\nRT-8;0;4');
  panels[1].set('Qty,SKU\n5,0012\n6,BX-20\n3,RT-8\n8,M-1');$('run').click();
 };
-$('clear').onclick=()=>{if((report.length||panels.some(p=>p.has()))&&confirm(t('wipe')))panels.forEach(p=>p.clear())};
+$('clear').onclick=()=>{if((report.length||scans.size||panels.some(p=>p.has()))&&confirm(t('wipe'))){panels.forEach(p=>p.clear());scans.clear();$('code').value='';$('scanQty').value='1';refreshScans()}};
 $('query').oninput=$('filter').onchange=filter;
-$('order').onchange=()=>{sort=Number($('order').value);sign=sort===5?-1:1;filter()};
+$('order').onchange=()=>{sort=Number($('order').value);sign=sort===7?-1:1;filter()};
 $('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};
 function download(excel){
- const data=selection.map(([sku,a,b,d,s])=>[sku,a,b,d,statusText(s)]);
+ const data=selection.map(r=>[...r.slice(0,4),statusText(r[4]),...(prices.size?valueCells(r).map(v=>excel&&v!=='—'&&v.length<=15?Number(v):v):[])]);
  const blob=excel?xlsx([headers(),...data]):new Blob([csv(data,headers())],{type:'text/csv;charset=utf-8'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stock-diff.'+(excel?'xlsx':'csv');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
 $('csv').onclick=()=>download(false);$('excel').onclick=()=>download(true);
 $('keep').onclick=()=>{
- const next=[{time:Date.now(),duplicates,data:report.map(([sku,x,y])=>[sku,String(x),String(y)]),types:report.map(r=>statuses.indexOf(r[4]))},...hist].slice(0,10);
+ const next=[{time:Date.now(),currency,costs:[...prices].map(([k,v])=>[k,String(v)]),duplicates,data:report.map(([sku,x,y])=>[sku,String(x),String(y)]),types:report.map(r=>statuses.indexOf(r[4]))},...hist].slice(0,10);
  if(!put('history',next)){alert(t('space'));return}
  hist=next;saved=true;summary();
 };
@@ -481,6 +650,7 @@ function historyList(){
    if((report.length||panels.some(p=>p.has()))&&!confirm(t('replace')))return;
    panels.forEach(p=>p.clear());
    report=item.data.map(([sku,x,y],j)=>[sku,BigInt(x),BigInt(y),BigInt(y)-BigInt(x),statuses[item.types[j]]]);
+   prices=new Map((item.costs||[]).map(([k,v])=>[k,BigInt(v)]));currency=item.currency||'EUR';
    origin=date;saved=true;duplicates=item.duplicates;$('drawer').close();show();
   };
   entry.lastElementChild.onclick=()=>{
@@ -502,14 +672,180 @@ function translate(){
  for(const k of ['theme','prev','next','filter','order','close','query'])label($(k),t(k==='filter'?'show':k));
  $('query').placeholder=t('query');
  $('csv').innerHTML=icon('save')+'CSV';$('excel').innerHTML=icon('save')+'Excel';
+ label($('scanClose'),t('close'));label($('pdf'),t('download')+' PDF');
  for(const id of ['csv','excel'])label($(id),t('download')+' '+$(id).textContent);
  options($('filter'),[['all',t('all')],['diff',t('diff')],...statuses.map((s,i)=>[i,statusText(s)])],$('filter').value);
- options($('order'),[[-1,t('original')],[5,t('largest')],[0,'SKU A–Z'],['custom',t('order')]],$('order').value);
+ options($('order'),[[-1,t('original')],[7,t('largest')],[0,'SKU A–Z'],['custom',t('order')]],$('order').value);
  $('order').lastChild.disabled=true;
  panels.forEach(p=>p.refresh());
  if(report.length){const prior=page;summary();filter();page=prior;render()}
 }
 $('lang').onclick=()=>{en=!en;put('en',en);translate();if($('error').textContent)$('run').click()};
 $('theme').onclick=()=>{dark=!dark;put('dark',dark);translate()};
+let prices=new Map(),currency='EUR',scans=new Map(),stream=null,frameId=0,cameraToken=0;
+const money=n=>decimal(n).replace('.',en?'.':',')+' '+currency;
+function valueCells(row){
+ const cost=prices.get(row[0]);
+ return cost===undefined?['—','—']:[decimal(cost),decimal(cost*row[3])];
+}
+function dashboard(nums){
+ const {loss,gain,net,missing}=costs(report,prices);
+ $('finance').hidden=!prices.size;
+ $('finance').innerHTML=['lost','gained','balance'].map((k,i)=>'<div><small>'+t(k)+'</small><b>'+money([loss,gain,net][i])+'</b></div>').join('');
+ $('warning').textContent=prices.size?(missing?t('partial')+' '+missing:t('complete')):t('enableCost');
+ const pct=nums[0]*100/report.length;
+ $('ring').style.setProperty('--pct',pct+'%');
+ $('rate').textContent=Number(pct.toFixed(1))+'%';
+ $('ranking').replaceChildren();
+ const magnitude=r=>r[3]<0n?-r[3]:r[3];
+ const top=report.filter(r=>r[3]).sort((a,b)=>magnitude(a)>magnitude(b)?-1:magnitude(a)<magnitude(b)?1:0).slice(0,4);
+ if(!top.length)$('ranking').textContent=t('noGap');
+ for(const r of top){
+  const btn=document.createElement('button');
+  btn.className='rank';btn.innerHTML='<span></span><i></i><strong></strong>';
+  btn.firstChild.textContent=r[0];btn.title=r[0];
+  btn.children[1].style.width=Number(100n*magnitude(r)/magnitude(top[0]))+'%';
+  btn.children[1].style.background=r[3]<0n?'#e36552':'#169a85';
+  btn.lastChild.textContent=(r[3]>0n?'+':'')+String(r[3]);
+  btn.onclick=()=>{$('query').value=r[0];$('filter').value='all';filter();$('query').scrollIntoView({block:'center'})};
+  $('ranking').append(btn);
+ }
+ $('trend').replaceChildren();
+ $('past').hidden=!hist.length;
+ for(const item of [...hist].reverse()){
+  const rate=100*item.types.filter(s=>s===0).length/item.types.length;
+  const col=document.createElement('div'),date=new Date(item.time);
+  col.title=date.toLocaleString(en?'en-GB':'ru-RU');
+  col.innerHTML='<small>'+Math.round(rate)+'%</small><i style="height:'+(rate*.55+2)+'px"></i><small>'+(date.getDate())+'/'+(date.getMonth()+1)+'</small>';
+  $('trend').append(col);
+ }
+}
+function refreshScans(){
+ $('badge').textContent=scans.size?' ('+scans.size+')':'';
+ $('scanList').replaceChildren();
+ let total=0n;
+ for(const [code,n] of scans){
+  total+=n;
+  const line=document.createElement('div');line.className='row record';
+  const name=document.createElement('span');name.textContent=code;line.append(name);
+  for(const delta of [-1n,1n]){
+   const b=document.createElement('button');b.textContent=delta<0n?'−':'+';
+   if(delta>0n)line.append(String(n));
+   b.onclick=()=>{if(n+delta===0n)scans.delete(code);else scans.set(code,n+delta);refreshScans()};
+   line.append(b);
+  }
+  $('scanList').prepend(line);
+ }
+ $('scanTotal').textContent=count(total)+' '+t('units')+' · '+scans.size+' SKU';
+ $('apply').disabled=!scans.size;
+}
+function stopCamera(){
+ cameraToken++;cancelAnimationFrame(frameId);
+ stream?.getTracks().forEach(x=>x.stop());stream=null;
+ $('video').srcObject=null;$('view').hidden=true;$('start').disabled=false;
+}
+function cameraCode(video,canvas){
+ const w=canvas.width=Math.min(1600,video.videoWidth),h=canvas.height=44;
+ if(!w)return '';
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ ctx.drawImage(video,0,video.videoHeight*.44,video.videoWidth,video.videoHeight*.12,0,0,w,h);
+ const img=ctx.getImageData(0,0,w,h).data;
+ for(let y=4;y<h;y+=7){
+  const code=decodeLine(Array.from({length:w},(_,x)=>img[(y*w+x)*4+1]));
+  if(code)return code;
+ }
+ return '';
+}
+async function startCamera(){
+ stopCamera();const token=cameraToken;
+ $('start').disabled=true;$('scanMsg').textContent=t('aim');
+ try{
+  const tracks=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1600}},audio:false});
+  if(token!==cameraToken){tracks.getTracks().forEach(x=>x.stop());return}
+  stream=tracks;const video=$('video');$('view').hidden=false;video.srcObject=stream;await video.play();
+  let detector=null,last='',time=0;
+  try{if(window.BarcodeDetector)detector=new BarcodeDetector()}catch{}
+  const canvas=document.createElement('canvas');
+  async function frame(now){
+   if(token!==cameraToken)return;
+   if(now-time>140&&video.readyState>=2){
+    time=now;let code='';
+    if(detector)try{code=(await detector.detect(video))[0]?.rawValue||''}catch{detector=null}
+    if(token!==cameraToken)return;
+    if(!code)try{code=cameraCode(video,canvas)}catch{}
+    if(code&&code===last){
+     stopCamera();$('code').value=code;$('scanMsg').textContent=t('checkCode');$('add').focus();return;
+    }
+    last=code;
+   }
+   frameId=requestAnimationFrame(frame);
+  }
+  frameId=requestAnimationFrame(frame);
+ }catch{if(token===cameraToken){stopCamera();$('scanMsg').textContent=t('noCamera')}}
+}
+$('scanner').onclick=()=>{
+ $('scanMsg').textContent=t('scanHint');refreshScans();$('scanDialog').showModal();$('code').focus();
+};
+$('start').onclick=startCamera;$('stop').onclick=stopCamera;
+$('scanClose').onclick=()=>$('scanDialog').close();
+$('scanDialog').onclose=stopCamera;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCamera()});
+window.addEventListener('pagehide',stopCamera);
+$('scanForm').onsubmit=e=>{
+ e.preventDefault();const code=$('code').value.trim(),q=$('scanQty').value;
+ if(!code||!/^[1-9]\d*$/.test(q))return;
+ stopCamera();const n=(scans.get(code)||0n)+BigInt(q);scans.delete(code);scans.set(code,n);
+ $('scanMsg').textContent=code+' × '+n;$('code').value='';$('scanQty').value='1';$('code').focus();refreshScans();
+};
+$('apply').onclick=()=>{
+ const panel=panels[1];
+ try{
+  const old=panel.has()?panel.read()[0]:new Map();
+  if(old.size&&!confirm(t('merge')))return;
+  for(const [sku,n] of scans)old.set(sku,(old.get(sku)||0n)+n);
+  panel.set('SKU;Qty\n'+[...old].map(([s,n])=>'"'+s.replaceAll('"','""')+'";'+n).join('\n'));
+  scans.clear();refreshScans();$('scanDialog').close();$('run').scrollIntoView({block:'center'});
+ }catch(e){$('scanMsg').textContent=e.message}
+};
+function exportPDF(){
+ const list=selection.slice(),priced=prices.size>0;
+ if(!list.length)return;
+ if(list.length>3000){alert(t('pdfLimit'));return}
+ const {loss,gain,net,missing}=costs(list,prices);
+ const images=[],canvas=document.createElement('canvas');
+ canvas.width=1190;canvas.height=1684;
+ const ctx=canvas.getContext('2d'),per=30,pages=Math.ceil(list.length/per);
+ const date=new Date().toLocaleString(en?'en-GB':'ru-RU');
+ const text=(s,x,y,w,font='20px sans-serif',color='#192e4a')=>{
+  ctx.fillStyle=color;ctx.font=font;ctx.fillText(String(s).replace(/[\n\r]/g,' '),x,y,w);
+ };
+ const rect=(color,x,y,w,h)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
+ const widths=priced?[210,112,112,115,192,154,179]:[290,170,170,155,289];
+ const sums=list.reduce((a,r)=>[a[0]+(r[3]<0n?-r[3]:0n),a[1]+(r[3]>0n?r[3]:0n)],[0n,0n]);
+ for(let i=0;i<pages;i++){
+  rect('#fff',0,0,1190,1684);rect('#102854',0,0,1190,152);
+  text('Stock Diff',58,64,350,'bold 38px sans-serif','#ffffff');
+  text(t('result')+'   /   '+t('selection'),58,112,750,'24px sans-serif','#bcd6ff');
+  text(date,852,69,280,'19px sans-serif','#ffffff');
+  
+  text(list.length+' SKU     '+t('loss')+'  '+sums[0]+'     '+t('extra')+'  '+sums[1],58,208,1074,'bold 25px sans-serif');
+  if(priced){
+   text(t('lost')+'  '+money(loss)+'    '+t('gained')+'  '+money(gain)+'    '+t('balance')+'  '+money(net),58,251,1074);
+   text(missing?t('partial')+' '+missing:t('complete'),58,286,1074,'18px sans-serif',missing?'#b84823':'#127454');
+  }
+  const lines=[headers(),...list.slice(i*per,(i+1)*per).map(r=>[...r.slice(0,4),statusText(r[4]),...(priced?valueCells(r):[])])];
+  lines.forEach((row,j)=>{
+   const y=314+j*41;let x=58;
+   rect(!j?'#dce8fa':j%2?'#ffffff':'#f3f6fb',58,y,1074,41);
+   row.forEach((v,k)=>{text(v,x+6,y+27,widths[k]-12,j?'19px sans-serif':'bold 18px sans-serif');x+=widths[k]});
+  });
+  text('Stock Diff     /     '+(i+1)+' · '+pages,58,1637,990);
+  images.push(Uint8Array.from(atob(canvas.toDataURL('image/jpeg',.9).split(',')[1]),c=>c.charCodeAt(0)));
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(pdfDocument(images));a.download='stock-diff.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+$('pdf').onclick=exportPDF;
+
+
 translate();
 </script></body></html>
