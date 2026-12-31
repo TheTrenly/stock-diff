@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head>
+<html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
 <title>Stock Diff</title>
@@ -256,7 +256,7 @@ function xlsx(rows){
 const $=id=>document.getElementById(id);
 function get(k,d){try{return JSON.parse(localStorage.getItem('sd:'+k))??d}catch{return d}}
 function put(k,v){try{localStorage.setItem('sd:'+k,JSON.stringify(v));return true}catch{return false}}
-let en=get('en',false),dark=get('dark',false);
+let en=get('en',true),dark=get('dark',false);
 const words={
 title:'Сверка остатков|Inventory reconciliation',
 intro:'Сравните данные из системы с фактическим пересчётом.|Compare your inventory records with a physical count.',
