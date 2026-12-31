@@ -1,0 +1,15 @@
+const {readFileSync}=require('node:fs');
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const core=readFileSync(__dirname+'/index.html','utf8').split('<script id="core">')[1].split('</script>')[0];
+const {parse,inventory,compare,csv}=Function(core+';return {parse,inventory,compare,csv}')();
+const load=s=>inventory(parse('SKU;Qty\n'+s),0,1);
+test('BOM, CRLF and quoted delimiters',()=>assert.deepEqual(parse('\uFEFFSKU,Qty\r\n"A,B",2'),[['SKU','Qty'],['A,B','2']]));
+test('tabs',()=>assert.equal(parse('qty\tsku\n3\t004')[1][1],'004'));
+test('quotes and embedded lines',()=>assert.equal(load('"A""B\nC";3').get('A"B\nC'),3n));
+test('duplicate SKU and leading zero',()=>assert.deepEqual([...load('01;2\n01;4\n1;1')],[['01',6n],['1',1n]]));
+test('exact arithmetic',()=>assert.equal(load('a;9007199254740993\na;-1').get('a'),9007199254740992n));
+test('missing zero stays distinct',()=>assert.equal(compare(load('a;0'),load('b;1'))[0][4],'Только в учёте'));
+test('signed delta',()=>assert.deepEqual(compare(load('a;4\nb;3'),load('a;1\nb;5')).map(r=>r[3]),[-3n,2n]));
+test('formula guard',()=>assert.ok(csv(compare(load('=1;4'),new Map())).includes('"\'=1"')));
+for(const bad of [';3','a;','a;1.4','b;2;3','"a;2','a;1e3'])test('reject '+bad,()=>assert.throws(()=>load(bad)));
