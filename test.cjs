@@ -40,3 +40,34 @@ test('English on first visit, explicit language preference on return',()=>{
  assert.equal(title({getItem:key=>key==='sd:en'?'false':null}),'Сверка остатков');
  assert.equal(title({getItem:()=>{throw Error('disabled')}}),'Inventory reconciliation');
 });
+const {priceMap,costs,decimal,validEAN,decodeLine,pdfDocument}=Function('t',core+';return {priceMap,costs,decimal,validEAN,decodeLine,pdfDocument}')(key=>key);
+test('price calculations use integer hundredths and preserve zero',()=>{
+ const p=priceMap(parse('SKU;price\na;0,10\nb;1.20\nc;0'),0,1);
+ const r=compare(load('a;4\nb;1\nc;3\nd;2'),load('a;1\nb;2'));
+ assert.deepEqual(costs(r,p),{loss:30n,gain:120n,net:90n,missing:1});
+ assert.equal(decimal(-1n),'-0.01');
+});
+test('reject conflicting and ambiguous unit costs',()=>{
+ for(const v of ['a;1\na;2','a;1,000','a;-1','a;USD'])assert.throws(()=>priceMap(parse('SKU;price\n'+v),0,1));
+});
+test('EAN check digit rejects a changed digit',()=>{
+ assert.ok(validEAN('4006381333931'));assert.ok(!validEAN('4006381333932'));
+ assert.equal(decodeLine(Array(400).fill(100)),'');
+});
+for(const [sku,pattern] of [
+ ['4006381333931','10100011010100111010111101111010001001011001101010100001010000101000010111010010000101100110101'],
+ ['96385074','1010001011010111101111010110111010101001110111001010001001011100101']
+]){
+ test('read '+sku+' in both directions',()=>{
+  const gray=[...('0000000000'+pattern+'0000000000')].flatMap(b=>Array(4).fill(b==='1'?20:230));
+  assert.equal(decodeLine(gray),sku);assert.equal(decodeLine(gray.reverse()),sku);
+ });
+}
+test('multipage PDF cross-reference points at each object',async()=>{
+ const data=await pdfDocument([new Uint8Array([0,5]),new Uint8Array([6])]).text();
+ const start=Number(data.split('startxref\n')[1].split('\n')[0]);
+ assert.match(data,/\/Count 2 /);
+ assert.equal(data.slice(start,start+4),'xref');
+ const entries=data.slice(start).split('\n').slice(3,11);
+ entries.forEach((v,i)=>assert.ok(data.slice(Number(v.slice(0,10))).startsWith((i+1)+' 0 obj')));
+});
