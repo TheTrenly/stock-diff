@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>Stock Diff · Сверка остатков</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#152e39;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1040px,93%);margin:32px auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid #cddadb}strong{font-size:21px;letter-spacing:-1px}
+strong:before{content:'≋';background:#016858;color:white;padding:2px 9px;margin-right:10px;border-radius:8px}
+small,p{color:#516772}h1{font-size:clamp(29px,5vw,45px);letter-spacing:-.045em;margin:28px 0 0}h2{font-size:19px;margin:0 0 12px}
+p{margin:6px 0 20px}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-bottom:16px}
+article,section{background:white;border:1px solid #dae2e5;border-radius:14px;padding:20px;min-width:0}
+textarea,select,input,button{font:inherit;border:1px solid #cad6db;border-radius:8px;padding:9px 12px;background:white;color:inherit;max-width:100%}
+textarea{width:100%;height:130px;font:14px/1.6 monospace;resize:vertical;margin:12px 0}
+input[type=file]{font-size:14px;width:100%;border-style:dashed}
+button{cursor:pointer;font-weight:600}button:hover{background:#e2f2ef}#run,#save{background:#006655;color:white;border:0;padding:12px 20px}
+#run:hover,#save:hover{background:#004638}#error{color:#ac330d;font-weight:600}label{min-width:0;font-size:14px;flex:1}
+select{display:block;width:100%;margin-top:4px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
+td,th{text-align:right;border-bottom:1px solid #e6eaed;padding:11px 8px}td:first-child,th:first-child{text-align:left}
+th{color:#566a74;font-size:14px}.neg{color:#ab3715}.pos{color:#006655}.scroll{overflow:auto}#summary{font-weight:600;color:#152e39}
+#filter{width:auto;margin:0}footer{margin:20px 0;font-size:14px;color:#516772}
+</style>
+<main>
+<header><strong>Stock Diff</strong><small>Работает офлайн · Данные остаются в браузере</small></header>
+<h1>Сверка остатков</h1>
+<p>Загрузи два CSV в UTF-8 или вставь таблицы из Excel вместе с заголовками.</p>
+<div class="pair" id="inputs"></div>
+<div class="row"><button id="run">Сверить остатки</button><div><button id="demo">Пример</button> <button id="clear">Очистить</button></div></div>
+<p role="alert" id="error"></p>
+<section hidden id="results">
+<h2>Результат сверки</h2><p aria-live="polite" id="summary"></p>
+<div class="row"><input type="search" id="query" placeholder="Поиск по SKU" aria-label="Поиск по SKU">
+<select id="filter" aria-label="Показать"><option value="">Все позиции</option><option value="diff">Расхождения</option><option>Недостача</option><option>Излишек</option><option>Только в учёте</option><option>Только в факте</option><option>Совпадает</option></select>
+<button id="save">Скачать выборку CSV</button></div>
+<div class="scroll"><table><thead><tr><th>SKU</th><th>Учёт</th><th>Факт</th><th>Разница</th><th>Статус</th></tr></thead><tbody id="body"></tbody></table></div>
+<small id="count"></small>
+</section>
+<footer>Разница = факт − учёт. Повторные строки одного SKU суммируются. Регистр и начальные нули важны. Количество указывай в целых штуках без разделителей тысяч. Пропущенная позиция считается нулём и отмечается отдельно.</footer>
+</main>
+<script id="core">
+'use strict';
+function parse(text) {
+  text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+  const first=text.split('\n')[0].replace(/"(?:[^"]|"")*"/g,'');
+  const sep=['\t',';',','].find(c=>first.includes(c));
+  if(!sep) throw Error('Нужны заголовки и минимум два столбца. Разделитель — запятая, точка с запятой или табуляция.');
+  const rows=[];
+  let row=[],field='',quoted=false,closed=false;
+  for(let i=0;i<=text.length;i++){
+    const c=text[i]??'\n';
+    if(quoted){
+      if(c!=='"') field+=c;
+      else if(text[i+1]==='"'){field+='"';i++}
+      else {quoted=false;closed=true}
+    }else if(c===sep||c==='\n'){
+      row.push(field.trim());field='';closed=false;
+      if(c==='\n'){
+        if(row.length>1||row[0]) rows.push(row);
+        row=[];
+      }
+    }else if(closed) throw Error('Лишний символ после кавычек');
+    else if(c==='"'&&!field) quoted=true;
+    else if(c==='"') throw Error('Неожиданные кавычки');
+    else field+=c;
+  }
+  if(quoted) throw Error('Незакрытые кавычки');
+  if(!rows.length||rows[0].length<2) throw Error('Проверь заголовки');
+  return rows;
+}
+function inventory(rows,key,qty){
+  if(key===qty||key<0||qty<0) throw Error('Выбери разные столбцы для SKU и количества');
+  if(rows.length<2) throw Error('Нет данных после заголовка');
+  const map=new Map();
+  rows.slice(1).forEach((row,i)=>{
+    const fail=msg=>{throw Error('Запись '+(i+2)+' — '+msg)};
+    if(row.length!==rows[0].length) fail('число столбцов отличается от заголовка');
+    if(!row[key]) fail('пустой SKU');
+    if(!/^[+-]?\d+$/.test(row[qty])) fail('нужно целое количество');
+    map.set(row[key],(map.get(row[key])??0n)+BigInt(row[qty]));
+  });
+  return map;
+}
+function compare(a,b){
+  return Array.from(new Set([...a.keys(),...b.keys()]),sku=>{
+    const x=a.get(sku)??0n,y=b.get(sku)??0n,d=y-x;
+    const status=!a.has(sku)?'Только в факте':!b.has(sku)?'Только в учёте':
+      d<0?'Недостача':d>0?'Излишек':'Совпадает';
+    return [sku,x,y,d,status];
+  });
+}
+function csv(rows){
+  const quote=s=>'"'+String(s).replaceAll('"','""')+'"';
+  return '\uFEFFSKU;Expected;Actual;Delta;Status\r\n'+rows.map(([sku,...rest])=>
+    [quote(/^[=+@\-＝＋＠－]/u.test(sku)?"'"+sku:sku),...rest.map(quote)].join(';')).join('\r\n');
+}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+let report=[],selection=[];
+function reset(){report=[];selection=[];$('body').replaceChildren();$('results').hidden=true;$('error').textContent=''}
+const panels=['По учёту','По факту'].map((title,i)=>{
+  const panel=document.createElement('article');
+  panel.innerHTML='<h2>0'+(i+1)+' · '+title+'</h2><input type="file" accept=".csv,.tsv,.txt" aria-label="'+title+' CSV"><textarea aria-label="'+title+'" placeholder="SKU;Количество&#10;0012;8"></textarea><div class="row"><label>Артикул<select></select></label><label>Количество<select></select></label></div>';
+  $('inputs').append(panel);
+  const [file,area,key,qty]=panel.querySelectorAll('input,textarea,select');
+  let generation=0,rows=[],problem='';
+  function update(value){
+    generation++;reset();area.value=value;rows=[];problem='';
+    const old=[key,qty].map(el=>el.selectedOptions[0]?.text);
+    key.replaceChildren();qty.replaceChildren();
+    if(!value.trim()) return;
+    try{
+      rows=parse(value);
+      [key,qty].forEach((el,n)=>{
+        const headers=rows[0];
+        headers.forEach((v,j)=>el.add(new Option(v||'#'+(j+1),j)));
+        const guess=headers.findIndex(h=>(n?/^(qty|quantity|count|количество|кількість|остаток|množstvo|stock|actual|expected)$/i:/^(sku|артикул|код|code|kód)$/i).test(h));
+        el.selectedIndex=guess>=0?guess:headers.includes(old[n])?headers.indexOf(old[n]):n;
+      });
+    }catch(e){problem=e.message}
+  }
+  area.oninput=()=>{file.value='';update(area.value)};
+  file.onchange=async()=>{
+    const f=file.files[0];if(!f)return;
+    update('');const token=generation;
+    try{
+      const data=await f.arrayBuffer();
+      if(token===generation) update(new TextDecoder('utf-8',{fatal:true}).decode(data));
+    }catch{if(token===generation) $('error').textContent=title+' — проверь кодировку UTF-8'}
+  };
+  key.onchange=qty.onchange=reset;
+  return {set(v){file.value='';update(v)},read(){
+    try{if(!rows.length)throw Error(problem||'добавь таблицу');return [inventory(rows,key.selectedIndex,qty.selectedIndex),rows.length-1]}
+    catch(e){throw Error(title+' — '+e.message)}
+  }};
+});
+function render(){
+  const q=$('query').value.toLowerCase(),f=$('filter').value;
+  selection=report.filter(([sku,,,,s])=>sku.toLowerCase().includes(q)&&(!f||(f==='diff'?s!=='Совпадает':s===f)));
+  $('body').replaceChildren();
+  for(const row of selection.slice(0,500)){
+    const tr=$('body').insertRow();
+    row.forEach((v,i)=>{
+      const cell=tr.insertCell();cell.textContent=(i===3&&v>0?'+':'')+String(v);
+      if(i===3)cell.className=v<0?'neg':v>0?'pos':'';
+    });
+  }
+  $('count').textContent='На экране '+Math.min(500,selection.length)+' из '+selection.length+' · В CSV попадёт вся выборка';
+  $('save').disabled=!selection.length;
+}
+$('run').onclick=()=>{
+  reset();
+  try{
+    const [[a,n],[b,m]]=panels.map(p=>p.read());
+    report=compare(a,b);
+    let loss=0n,extra=0n,diffs=0;
+    for(const [,,,d,s] of report){if(d<0)loss-=d;else extra+=d;if(s!=='Совпадает')diffs++}
+    $('summary').textContent='Всего SKU '+report.length+' · Расхождений '+diffs+' · Недостача '+loss+' шт. · Излишек '+extra+' шт. · Повторных строк '+(n+m-a.size-b.size);
+    $('query').value=$('filter').value='';$('results').hidden=false;render();
+  }catch(e){$('error').textContent=e.message}
+};
+$('demo').onclick=()=>{
+  if(panels.some((_,i)=>document.querySelectorAll('textarea')[i].value)&&!confirm('Заменить введённые данные примером?'))return;
+  panels[0].set('SKU;Количество\n0012;6\n0012;2\nBX-20;4\nBX-30;1\nM-1;8');
+  panels[1].set('Qty,SKU\n5,0012\n6,BX-20\n3,RT-8\n8,M-1');
+  $('run').click();
+};
+$('clear').onclick=()=>{panels.forEach(p=>p.set(''));$('query').value=''};
+$('filter').onchange=$('query').oninput=render;
+$('save').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([csv(selection)],{type:'text/csv;charset=utf-8'}));
+  link.download='stock-diff.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+</script>
+</html>
